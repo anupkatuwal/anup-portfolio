@@ -71,7 +71,7 @@ export const EXPERIENCES = [
 
 export const EDUCATION = [
   {
-    degree: "Master of Computer Information System (MCIS)",
+    degree: "Master's in Computer Information Systems",
     inst: "NCIT, Pokhara University",
     period: "Fall 2021 – Apr 2026",
     details: "CGPA 3.71 · Thesis: Bias Mitigation in Mental Health Sentiment Analysis using BERT with Fairness Techniques.",
