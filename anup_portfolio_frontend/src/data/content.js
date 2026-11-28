@@ -181,6 +181,17 @@ export const PROJECTS = [
     featured: true,
   },
   {
+    id: "loan-risk",
+    metric: "38,576 loans · 13.8% bad · 12 DAX measures",
+    title: "Bank Loan Risk Analysis & Dashboard",
+    description:
+      "Analyzed 38,576 bank loans issued in 2021 to find what drives defaults. Cleaned the raw Excel data in pandas, analyzed performance, monthly trends and risk drivers with matplotlib charts, and built an interactive Power BI dashboard with 12 DAX measures and slicers for grade, term, purpose and state. 13.8% of loans went bad ($28.2M lost); loan grade was the strongest risk signal (5.7% bad for grade A vs. 31.3% for grade G), and 60-month loans went bad about twice as often as 36-month loans.",
+    tech: ["Python", "Pandas", "Matplotlib", "Power BI", "DAX"],
+    github: "https://github.com/anupkatuwal/bank-loan-analysis-2021",
+    live: "",
+    featured: true,
+  },
+  {
     id: "thesis",
     metric: "84% accuracy · DPD −35.4% · Master's thesis",
     title: "Bias-Aware Mental Health Sentiment Analysis",
@@ -479,6 +490,12 @@ export const PROJECT_NOTES = [
       { label: "mean DPD",    value: "−35.4%" },
       { label: "dialect DPD", value: "0.327 → 0.066" },
     ],
+  },
+  {
+    id: "loan-risk",
+    tag: "ANALYTICS · BI",
+    problem: "Which bank loans go bad, and what do they have in common?",
+    outcome: "Grade and loan term were the strongest default signals: 5.7% bad for grade A vs. 31.3% for grade G.",
   },
   {
     id: "food-etl",
