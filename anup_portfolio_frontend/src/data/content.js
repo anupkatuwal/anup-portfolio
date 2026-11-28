@@ -453,6 +453,7 @@ export const ABOUT_SPEC = [
 export const STACK = [
   { area: "Languages", tools: "Python, SQL, Java",          use: "Analysis, APIs, scripting" },
   { area: "Data",      tools: "pandas, PostgreSQL, MySQL",  use: "Cleaning, querying, modelling" },
+  { area: "BI",        tools: "Power BI, DAX",              use: "Dashboards, reporting" },
   { area: "Backend",   tools: "FastAPI, Spring Boot",       use: "REST APIs, services" },
   { area: "Cloud",     tools: "Google Cloud, Firebase",     use: "Hosting, auth, storage" },
   { area: "ML",        tools: "BERT, scikit-learn",         use: "NLP, fairness research" },
