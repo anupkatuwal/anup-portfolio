@@ -157,7 +157,6 @@ export const FOUNDATIONS = [
 export const RESUME_HIGHLIGHTS = [
   "Master of Computer Information System (MCIS) — CGPA 3.71 (NCIT, Pokhara University)",
   "FairBERT thesis: fine-tuned BERT on 10,000 Reddit posts · 84% accuracy · 35% mean bias reduction (80% on dialect)",
-  "End-to-End Food Order ETL Pipeline — MySQL stored procedures, star schema warehouse, Python orchestration, 20 automated tests, HTML dashboard · Available on Upwork",
   "Upwork Proposal Automation Agent · cuts proposal time from 20 min to under 2 min",
   "Google Data Analytics (6/9) · Python for Everybody · AWS · Intro to GenAI certified",
   "Currently training: Advanced Data Analysis with Python at Broadway Infosys (started May 2026)",
@@ -189,17 +188,6 @@ export const PROJECTS = [
     tech: ["Python", "Pandas", "Matplotlib", "Power BI", "DAX"],
     github: "https://github.com/anupkatuwal/bank-loan-analysis-2021",
     live: "",
-    featured: true,
-  },
-  {
-    id: "food-etl",
-    metric: "MySQL · Star Schema · 20 tests · CI/CD",
-    title: "End-to-End Food Order ETL Pipeline",
-    description:
-      "Production-style ETL pipeline replicating the architecture used by DoorDash and Uber Eats. Extracts raw CSV orders into a MySQL staging DB, transforms via stored procedures into a star schema warehouse (fact_orders + 4 dim tables), and serves an interactive HTML analytics dashboard. Includes idempotent loading, ETL job logging, 20 automated pytest tests, and GitHub Actions CI/CD.",
-    tech: ["MySQL", "Python", "ETL", "Star Schema", "pytest", "GitHub Actions", "HTML", "Chart.js"],
-    github: "https://github.com/anupkatuwal/food-order-etl-pipeline",
-    live: "https://www.upwork.com/services/product/development-it-end-to-end-food-order-etl-pipeline-mysql-python-power-bi-2070932638680691364",
     featured: true,
   },
   {
@@ -249,8 +237,8 @@ export const ABOUT = {
     "mental-health sentiment analysis: I built RMH-Bias-10K, a 10,000-post Reddit " +
     "corpus, and fine-tuned BERT with adversarial debiasing and counterfactual " +
     "augmentation to cut demographic bias without giving up accuracy.",
-    "Alongside that I learn by building projects end to end: an ETL pipeline " +
-    "that loads orders into a star-schema warehouse, an agent that drafts " +
+    "Alongside that I learn by building projects end to end: a bank loan " +
+    "risk analysis with a Power BI dashboard, an agent that drafts " +
     "proposals, and this site. Several were built with the help of AI coding " +
     "tools — the projects are open on GitHub if you want to look.",
     "Before that I taught database design as a lab TA at the College of Applied " +
@@ -270,7 +258,7 @@ export const ABOUT = {
     {
       year: "2024 – present",
       title: "Research & Applied Projects",
-      detail: "FairBERT thesis · ETL pipelines · data automation",
+      detail: "FairBERT thesis · loan risk analysis · data automation",
     },
   ],
 };
@@ -496,12 +484,6 @@ export const PROJECT_NOTES = [
     tag: "ANALYTICS · BI",
     problem: "Which bank loans go bad, and what do they have in common?",
     outcome: "Grade and loan term were the strongest default signals: 5.7% bad for grade A vs. 31.3% for grade G.",
-  },
-  {
-    id: "food-etl",
-    tag: "DATA · ETL",
-    problem: "Turn raw CSV food orders into a warehouse you can query and a dashboard you can read.",
-    outcome: "MySQL star schema with idempotent loads, job logging, 20 automated tests and CI.",
   },
   {
     id: "upwork-agent",
