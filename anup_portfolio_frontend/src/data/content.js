@@ -71,7 +71,7 @@ export const EXPERIENCES = [
 
 export const EDUCATION = [
   {
-    degree: "Master of Computer Information System (MCIS)",
+    degree: "Master's in Computer Information Systems",
     inst: "NCIT, Pokhara University",
     period: "Fall 2021 – Apr 2026",
     details: "CGPA 3.71 · Thesis: Bias Mitigation in Mental Health Sentiment Analysis using BERT with Fairness Techniques.",
@@ -157,7 +157,6 @@ export const FOUNDATIONS = [
 export const RESUME_HIGHLIGHTS = [
   "Master of Computer Information System (MCIS) — CGPA 3.71 (NCIT, Pokhara University)",
   "FairBERT thesis: fine-tuned BERT on 10,000 Reddit posts · 84% accuracy · 35% mean bias reduction (80% on dialect)",
-  "End-to-End Food Order ETL Pipeline — MySQL stored procedures, star schema warehouse, Python orchestration, 20 automated tests, HTML dashboard · Available on Upwork",
   "Upwork Proposal Automation Agent · cuts proposal time from 20 min to under 2 min",
   "Google Data Analytics (6/9) · Python for Everybody · AWS · Intro to GenAI certified",
   "Currently training: Advanced Data Analysis with Python at Broadway Infosys (started May 2026)",
@@ -170,17 +169,6 @@ export const RESUME_HIGHLIGHTS = [
 
 export const PROJECTS = [
   {
-    id: "food-etl",
-    metric: "MySQL · Star Schema · 20 tests · CI/CD",
-    title: "End-to-End Food Order ETL Pipeline",
-    description:
-      "Production-style ETL pipeline replicating the architecture used by DoorDash and Uber Eats. Extracts raw CSV orders into a MySQL staging DB, transforms via stored procedures into a star schema warehouse (fact_orders + 4 dim tables), and serves an interactive HTML analytics dashboard. Includes idempotent loading, ETL job logging, 20 automated pytest tests, and GitHub Actions CI/CD.",
-    tech: ["MySQL", "Python", "ETL", "Star Schema", "pytest", "GitHub Actions", "HTML", "Chart.js"],
-    github: "https://github.com/anupkatuwal/food-order-etl-pipeline",
-    live: "https://www.upwork.com/services/product/development-it-end-to-end-food-order-etl-pipeline-mysql-python-power-bi-2070932638680691364",
-    featured: true,
-  },
-  {
     id: "thesis",
     metric: "84% accuracy · DPD −35.4% · Master's thesis",
     title: "Bias-Aware Mental Health Sentiment Analysis",
@@ -188,6 +176,17 @@ export const PROJECTS = [
       "Master's thesis (FairBERT): fine-tuned BERT with adversarial debiasing and counterfactual augmentation on RMH-Bias-10K, a 10,000-post Reddit mental-health dataset built for this research. Achieved 84.0% accuracy, macro-F1 0.688, and ROC-AUC 0.843 — outperforming BiLSTM and vanilla BERT baselines — while reducing mean demographic parity difference by 35.4% and dialect DPD by 79.8% (0.327 → 0.066). Written as an IEEE-format thesis at NCIT, Pokhara University.",
     tech: ["Python", "BERT", "HuggingFace", "Pandas", "Scikit-learn", "Reddit API"],
     github: "https://github.com/anupkatuwal/bias-aware-sentiment-analysis-mental-health",
+    live: "",
+    featured: true,
+  },
+  {
+    id: "loan-risk",
+    metric: "38,576 loans · 13.8% bad · 12 DAX measures",
+    title: "Bank Loan Risk Analysis & Dashboard",
+    description:
+      "Analyzed 38,576 bank loans issued in 2021 to find what drives defaults. Cleaned the raw Excel data in pandas, analyzed performance, monthly trends and risk drivers with matplotlib charts, and built an interactive Power BI dashboard with 12 DAX measures and slicers for grade, term, purpose and state. 13.8% of loans went bad ($28.2M lost); loan grade was the strongest risk signal (5.7% bad for grade A vs. 31.3% for grade G), and 60-month loans went bad about twice as often as 36-month loans.",
+    tech: ["Python", "Pandas", "Matplotlib", "Power BI", "DAX"],
+    github: "https://github.com/anupkatuwal/bank-loan-analysis-2021",
     live: "",
     featured: true,
   },
@@ -238,8 +237,8 @@ export const ABOUT = {
     "mental-health sentiment analysis: I built RMH-Bias-10K, a 10,000-post Reddit " +
     "corpus, and fine-tuned BERT with adversarial debiasing and counterfactual " +
     "augmentation to cut demographic bias without giving up accuracy.",
-    "Alongside that I learn by building projects end to end: an ETL pipeline " +
-    "that loads orders into a star-schema warehouse, an agent that drafts " +
+    "Alongside that I learn by building projects end to end: a bank loan " +
+    "risk analysis with a Power BI dashboard, an agent that drafts " +
     "proposals, and this site. Several were built with the help of AI coding " +
     "tools — the projects are open on GitHub if you want to look.",
     "Before that I taught database design as a lab TA at the College of Applied " +
@@ -259,7 +258,7 @@ export const ABOUT = {
     {
       year: "2024 – present",
       title: "Research & Applied Projects",
-      detail: "FairBERT thesis · ETL pipelines · data automation",
+      detail: "FairBERT thesis · loan risk analysis · data automation",
     },
   ],
 };
@@ -460,9 +459,9 @@ export const STACK = [
 ];
 
 /* ── PROJECT NOTES ────────────────────────────────────────────────────────────
-   Card copy for the Work section, joined to PROJECTS by `id`. The ORDER of
-   this list is the order on the page, and the first entry is the featured
-   card. Problem and outcome restate what each project description already
+   Card copy for the Work section, joined to PROJECTS by `id`. The page
+   follows the PROJECTS order (set in /admin); the first project is the
+   featured card. Problem and outcome restate what each project description already
    says — no new numbers. `paper` is an optional link (e.g. /research);
    `stats` fills the featured card's right-hand panel.                       */
 
@@ -481,10 +480,10 @@ export const PROJECT_NOTES = [
     ],
   },
   {
-    id: "food-etl",
-    tag: "DATA · ETL",
-    problem: "Turn raw CSV food orders into a warehouse you can query and a dashboard you can read.",
-    outcome: "MySQL star schema with idempotent loads, job logging, 20 automated tests and CI.",
+    id: "loan-risk",
+    tag: "ANALYTICS · BI",
+    problem: "Which bank loans go bad, and what do they have in common?",
+    outcome: "Grade and loan term were the strongest default signals: 5.7% bad for grade A vs. 31.3% for grade G.",
   },
   {
     id: "upwork-agent",

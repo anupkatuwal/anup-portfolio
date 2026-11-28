@@ -13,7 +13,7 @@ test("an Upwork link is labelled as a service, anything else as live", () => {
   expect(liveLinkLabel("not a url")).toBe("Live");
 });
 
-test("workItems orders by notes, features the first, and hides TODO copy", () => {
+test("workItems keeps the PROJECTS order, joins notes by id, and hides TODO copy", () => {
   const projects = [
     { id: "a", title: "A", description: "Does A. More.", metric: "1 thing", tech: ["Py"], github: "g", live: "" },
     { id: "b", title: "B", description: "Does B.", tech: [] },
@@ -24,7 +24,8 @@ test("workItems orders by notes, features the first, and hides TODO copy", () =>
     { id: "a", tag: "TODO", problem: "TODO: fill", outcome: "" },
   ];
   const items = workItems(projects, notes);
-  expect(items.map((p) => p.id)).toEqual(["b", "a", "c"]);
-  expect(items[0]).toMatchObject({ tag: "DATA", problem: "B problem", paper: "/research" });
-  expect(items[1]).toMatchObject({ tag: "", problem: "Does A.", outcome: "1 thing", code: "g", live: "" });
+  expect(items.map((p) => p.id)).toEqual(["a", "b", "c"]);
+  expect(items[1]).toMatchObject({ tag: "DATA", problem: "B problem", paper: "/research" });
+  expect(items[0]).toMatchObject({ tag: "", problem: "Does A.", outcome: "1 thing", code: "g", live: "" });
+  expect(items[2]).toMatchObject({ tag: "", problem: "Does C." });
 });
