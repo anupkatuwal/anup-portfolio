@@ -22,15 +22,12 @@ export function liveLinkLabel(url = "") {
 const isTodo = (v) => !v || /^\s*TODO\b/i.test(String(v));
 
 // Joins PROJECTS (title, links, tech) with PROJECT_NOTES (tag, problem,
-// outcome) by id. Notes set the order and the featured card (the first);
-// projects without a note follow in their stored order. A note field left as
-// "TODO" falls back to the project's own text rather than showing "TODO".
+// outcome) by id. PROJECTS sets the order — the order chosen in /admin — and
+// the first project is the featured card. A note field left as "TODO" falls
+// back to the project's own text rather than showing "TODO".
 export function workItems(projects = [], notes = []) {
-  const byId = new Map(projects.map((p) => [p.id, p]));
-  const ordered = [
-    ...notes.filter((n) => byId.has(n.id)).map((n) => ({ ...byId.get(n.id), note: n })),
-    ...projects.filter((p) => !notes.some((n) => n.id === p.id)).map((p) => ({ ...p, note: {} })),
-  ];
+  const notesById = new Map(notes.map((n) => [n.id, n]));
+  const ordered = projects.map((p) => ({ ...p, note: notesById.get(p.id) || {} }));
   return ordered.map((p) => ({
     id: p.id,
     title: p.title,

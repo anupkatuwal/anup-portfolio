@@ -170,14 +170,14 @@ export const RESUME_HIGHLIGHTS = [
 
 export const PROJECTS = [
   {
-    id: "food-etl",
-    metric: "MySQL · Star Schema · 20 tests · CI/CD",
-    title: "End-to-End Food Order ETL Pipeline",
+    id: "thesis",
+    metric: "84% accuracy · DPD −35.4% · Master's thesis",
+    title: "Bias-Aware Mental Health Sentiment Analysis",
     description:
-      "Production-style ETL pipeline replicating the architecture used by DoorDash and Uber Eats. Extracts raw CSV orders into a MySQL staging DB, transforms via stored procedures into a star schema warehouse (fact_orders + 4 dim tables), and serves an interactive HTML analytics dashboard. Includes idempotent loading, ETL job logging, 20 automated pytest tests, and GitHub Actions CI/CD.",
-    tech: ["MySQL", "Python", "ETL", "Star Schema", "pytest", "GitHub Actions", "HTML", "Chart.js"],
-    github: "https://github.com/anupkatuwal/food-order-etl-pipeline",
-    live: "https://www.upwork.com/services/product/development-it-end-to-end-food-order-etl-pipeline-mysql-python-power-bi-2070932638680691364",
+      "Master's thesis (FairBERT): fine-tuned BERT with adversarial debiasing and counterfactual augmentation on RMH-Bias-10K, a 10,000-post Reddit mental-health dataset built for this research. Achieved 84.0% accuracy, macro-F1 0.688, and ROC-AUC 0.843 — outperforming BiLSTM and vanilla BERT baselines — while reducing mean demographic parity difference by 35.4% and dialect DPD by 79.8% (0.327 → 0.066). Written as an IEEE-format thesis at NCIT, Pokhara University.",
+    tech: ["Python", "BERT", "HuggingFace", "Pandas", "Scikit-learn", "Reddit API"],
+    github: "https://github.com/anupkatuwal/bias-aware-sentiment-analysis-mental-health",
+    live: "",
     featured: true,
   },
   {
@@ -192,14 +192,14 @@ export const PROJECTS = [
     featured: true,
   },
   {
-    id: "thesis",
-    metric: "84% accuracy · DPD −35.4% · Master's thesis",
-    title: "Bias-Aware Mental Health Sentiment Analysis",
+    id: "food-etl",
+    metric: "MySQL · Star Schema · 20 tests · CI/CD",
+    title: "End-to-End Food Order ETL Pipeline",
     description:
-      "Master's thesis (FairBERT): fine-tuned BERT with adversarial debiasing and counterfactual augmentation on RMH-Bias-10K, a 10,000-post Reddit mental-health dataset built for this research. Achieved 84.0% accuracy, macro-F1 0.688, and ROC-AUC 0.843 — outperforming BiLSTM and vanilla BERT baselines — while reducing mean demographic parity difference by 35.4% and dialect DPD by 79.8% (0.327 → 0.066). Written as an IEEE-format thesis at NCIT, Pokhara University.",
-    tech: ["Python", "BERT", "HuggingFace", "Pandas", "Scikit-learn", "Reddit API"],
-    github: "https://github.com/anupkatuwal/bias-aware-sentiment-analysis-mental-health",
-    live: "",
+      "Production-style ETL pipeline replicating the architecture used by DoorDash and Uber Eats. Extracts raw CSV orders into a MySQL staging DB, transforms via stored procedures into a star schema warehouse (fact_orders + 4 dim tables), and serves an interactive HTML analytics dashboard. Includes idempotent loading, ETL job logging, 20 automated pytest tests, and GitHub Actions CI/CD.",
+    tech: ["MySQL", "Python", "ETL", "Star Schema", "pytest", "GitHub Actions", "HTML", "Chart.js"],
+    github: "https://github.com/anupkatuwal/food-order-etl-pipeline",
+    live: "https://www.upwork.com/services/product/development-it-end-to-end-food-order-etl-pipeline-mysql-python-power-bi-2070932638680691364",
     featured: true,
   },
   {
@@ -471,9 +471,9 @@ export const STACK = [
 ];
 
 /* ── PROJECT NOTES ────────────────────────────────────────────────────────────
-   Card copy for the Work section, joined to PROJECTS by `id`. The ORDER of
-   this list is the order on the page, and the first entry is the featured
-   card. Problem and outcome restate what each project description already
+   Card copy for the Work section, joined to PROJECTS by `id`. The page
+   follows the PROJECTS order (set in /admin); the first project is the
+   featured card. Problem and outcome restate what each project description already
    says — no new numbers. `paper` is an optional link (e.g. /research);
    `stats` fills the featured card's right-hand panel.                       */
 
