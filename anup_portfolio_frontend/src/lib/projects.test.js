@@ -1,4 +1,4 @@
-import { firstSentence, liveLinkLabel, workItems } from "./projects";
+import { filterWork, firstSentence, liveLinkLabel, workItems } from "./projects";
 
 test("firstSentence keeps only the first sentence", () => {
   expect(firstSentence("One thing. Two things.")).toBe("One thing.");
@@ -28,4 +28,22 @@ test("workItems keeps the PROJECTS order, joins notes by id, and hides TODO copy
   expect(items[1]).toMatchObject({ tag: "DATA", problem: "B problem", paper: "/research" });
   expect(items[0]).toMatchObject({ tag: "", problem: "Does A.", outcome: "1 thing", code: "g", live: "" });
   expect(items[2]).toMatchObject({ tag: "", problem: "Does C." });
+});
+
+test("workItems passes approach, category, AI label and screenshot through", () => {
+  const items = workItems(
+    [{ id: "a", title: "A", tech: [] }, { id: "b", title: "B", tech: [] }],
+    [
+      { id: "a", approach: "Did it", category: "analytics", aiBuilt: true, screenshot: "/a.png", screenshotAlt: "A chart" },
+      { id: "b", approach: "TODO", category: "made-up", screenshot: "TODO" },
+    ],
+  );
+  expect(items[0]).toMatchObject({ approach: "Did it", category: "analytics", aiBuilt: true, screenshot: "/a.png", screenshotAlt: "A chart" });
+  expect(items[1]).toMatchObject({ approach: "", category: "", aiBuilt: false, screenshot: "" });
+});
+
+test("filterWork keeps everything for all and matches category otherwise", () => {
+  const items = [{ id: "a", category: "ml" }, { id: "b", category: "automation" }, { id: "c", category: "" }];
+  expect(filterWork(items, "all").map((p) => p.id)).toEqual(["a", "b", "c"]);
+  expect(filterWork(items, "automation").map((p) => p.id)).toEqual(["b"]);
 });

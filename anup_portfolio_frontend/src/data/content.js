@@ -34,6 +34,11 @@ export const EXPERIENCES = [
     org: "Upwork",
     period: "Jan 2021 — present",
     location: "Remote",
+    // TODO(Anup): add up to 3 bullets from real Upwork work, then move them
+    // into the array below. Only results you can back up in an interview.
+    // TODO bullet 1: e.g. the kind of data / automation work clients hired you for
+    // TODO bullet 2: e.g. tools used on a specific job (Python, SQL, Power BI…)
+    // TODO bullet 3: e.g. an outcome a client confirmed (only if true)
     bullets: [],
   },
   {
@@ -158,7 +163,7 @@ export const FOUNDATIONS = [
 export const RESUME_HIGHLIGHTS = [
   "Master of Computer Information System (MCIS) — CGPA 3.71 (NCIT, Pokhara University)",
   "FairBERT thesis: fine-tuned BERT on 10,000 Reddit posts · 84% accuracy · 35% mean bias reduction (80% on dialect)",
-  "Upwork Proposal Automation Agent · cuts proposal time from 20 min to under 2 min",
+  "Upwork Proposal Automation Agent · job post in, tailored proposal out (Claude API + Google Docs)",
   "Google Data Analytics (6/9) · Python for Everybody · AWS certified",
   "Currently training: Advanced Data Analysis with Python at Broadway Infosys (started May 2026)",
 ];
@@ -193,10 +198,10 @@ export const PROJECTS = [
   },
   {
     id: "upwork-agent",
-    metric: "20 min → <2 min per proposal",
+    metric: "job post in → tailored proposal in Google Docs",
     title: "Upwork Proposal Automation Agent",
     description:
-      "Python agent that reads job listings, generates tailored proposals using the Claude API, and exports to Google Docs. Reduces proposal time from 20 min to under 2 min.",
+      "Python agent that reads a job post, generates a tailored proposal and workflow diagram using the Claude API, and saves them to Google Docs. Built with AI coding tools.",
     tech: ["Python", "Claude API", "Google Docs API", "Automation"],
     github: "https://github.com/anupkatuwal/upwork-proposal-agent",
     live: "",
@@ -464,47 +469,63 @@ export const STACK = [
 /* ── PROJECT NOTES ────────────────────────────────────────────────────────────
    Card copy for the Work section, joined to PROJECTS by `id`. The page
    follows the PROJECTS order (set in /admin); the first project is the
-   featured card. Problem and outcome restate what each project description already
-   says — no new numbers. `paper` is an optional link (e.g. /research);
-   `stats` fills the featured card's right-hand panel.                       */
+   featured card. Each card reads Problem → Approach → Outcome, restating
+   what the project description already says — no new numbers, no time-saved
+   claims. `category` drives the Work filter tabs (analytics | ml |
+   automation; anything else shows under All only). `aiBuilt` adds a "built
+   with AI coding tools" label. `screenshot` adds a "View dashboard" button
+   that opens the image in a modal. `paper` is an optional link (e.g.
+   /research); `stats` fills the featured card's right-hand panel.          */
 
 export const PROJECT_NOTES = [
   {
     id: "thesis",
     tag: "ML · NLP",
+    category: "ml",
     problem: "Sentiment models misread mental-health posts written in non-standard dialects far more often than standard English.",
-    outcome: "Fine-tuned BERT at 84.0% accuracy, with dialect bias (DPD) cut from 0.327 to 0.066.",
+    approach: "Built a 10,000-post Reddit dataset and fine-tuned BERT with fairness techniques (adversarial debiasing and counterfactual augmentation).",
+    outcome: "84.0% accuracy, with dialect bias (DPD) cut from 0.327 to 0.066.",
     paper: "/research",
     stats: [
+      { label: "posts",       value: "10K" },
       { label: "accuracy",    value: "84.0%" },
-      { label: "macro-F1",    value: "0.688" },
-      { label: "mean DPD",    value: "−35.4%" },
       { label: "dialect DPD", value: "0.327 → 0.066" },
     ],
   },
   {
     id: "loan-risk",
     tag: "ANALYTICS · BI",
+    category: "analytics",
     problem: "Which bank loans go bad, and what do they have in common?",
-    outcome: "Grade and loan term were the strongest default signals: 5.7% bad for grade A vs. 31.3% for grade G.",
+    approach: "Cleaned and analyzed 38,576 loans in Python (pandas), then built a Power BI dashboard with 12 DAX measures.",
+    outcome: "Loan grade was the strongest risk signal: 5.7% of grade A loans defaulted vs. 31.3% of grade G.",
+    screenshot: "/loan-dashboard.png",
+    screenshotAlt: "Power BI dashboard for the bank loan risk analysis",
   },
   {
     id: "upwork-agent",
     tag: "AUTOMATION · AI",
-    problem: "Writing a tailored Upwork proposal took about 20 minutes.",
-    outcome: "Proposals drafted in under 2 minutes and exported to Google Docs.",
+    category: "automation",
+    aiBuilt: true,
+    problem: "Every Upwork job post needs its own tailored proposal, written from scratch.",
+    approach: "A Python agent reads the job post and drafts a tailored proposal with the Claude API.",
+    outcome: "Each proposal, with a workflow diagram, is saved to Google Docs ready to review and send.",
   },
   {
     id: "daily-briefing",
     tag: "AUTOMATION · AI",
+    category: "automation",
+    aiBuilt: true,
     problem: "Email, calendar and news were spread across several accounts every morning.",
-    outcome: "One scheduled HTML briefing a day; replies are routed back to the right account.",
+    approach: "A scheduled GitHub Actions job pulls unread Gmail from each account, the day's Google Calendar and news headlines, and has Claude write a briefing.",
+    outcome: "One HTML briefing email a day; replying to it lets Claude answer or delete messages in the right account.",
   },
   {
     id: "portfolio",
     tag: "WEB · BACKEND",
     problem: "Site content had to be editable without a code change or redeploy.",
-    outcome: "React + FastAPI on Vercel with an admin panel, rate limiting and strict security headers.",
+    approach: "React + Vite front end on a FastAPI serverless API (Vercel), with content in Postgres edited through a login-protected admin panel.",
+    outcome: "Content changes go live from /admin, behind rate limiting and strict security headers.",
   },
 ];
 

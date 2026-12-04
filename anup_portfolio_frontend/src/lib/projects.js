@@ -33,11 +33,29 @@ export function workItems(projects = [], notes = []) {
     title: p.title,
     tag: isTodo(p.note.tag) ? "" : p.note.tag,
     problem: isTodo(p.note.problem) ? firstSentence(p.description) : p.note.problem,
+    approach: isTodo(p.note.approach) ? "" : p.note.approach,
     outcome: isTodo(p.note.outcome) ? p.metric || "" : p.note.outcome,
+    category: WORK_FILTERS.some((f) => f.id === p.note.category) ? p.note.category : "",
+    aiBuilt: p.note.aiBuilt === true,
+    screenshot: isTodo(p.note.screenshot) ? "" : p.note.screenshot,
+    screenshotAlt: p.note.screenshotAlt || `Screenshot of ${p.title}`,
     stack: p.tech || [],
     code: p.github || "",
     live: p.live || "",
     paper: isTodo(p.note.paper) ? "" : p.note.paper,
     stats: p.note.stats || [],
   }));
+}
+
+// Work-section filter tabs. "all" is implied; the tabs only show once there
+// are enough projects to need them.
+export const WORK_FILTERS = [
+  { id: "analytics", label: "Analytics" },
+  { id: "ml", label: "ML & Research" },
+  { id: "automation", label: "Automation" },
+];
+export const MIN_PROJECTS_FOR_FILTERS = 5;
+
+export function filterWork(items, filter) {
+  return filter === "all" ? items : items.filter((p) => p.category === filter);
 }
