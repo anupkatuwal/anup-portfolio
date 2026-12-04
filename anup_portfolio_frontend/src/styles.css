@@ -78,6 +78,17 @@ section { padding-block: calc(var(--section-gap) / 2); }
   transition: background-size var(--t-base) var(--ease-out);
 }
 .link:hover { background-size: 100% 1px; }
+/* A <button> that looks like a .link (e.g. Copy email in the contact links). */
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font: inherit;
+  cursor: pointer;
+}
 
 /* =========================================================
    BUTTONS (§5.4)
@@ -239,6 +250,12 @@ section { padding-block: calc(var(--section-gap) / 2); }
   margin-top: var(--s-4);
   max-width: 46ch;
   color: var(--muted);
+}
+.hero-value {
+  margin-top: var(--s-4);
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: var(--fs-small);
 }
 .hero-actions {
   display: flex;
