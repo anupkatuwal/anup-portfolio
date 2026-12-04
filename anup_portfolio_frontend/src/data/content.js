@@ -231,8 +231,8 @@ export const PROJECTS = [
 export const ABOUT = {
   lead:
     "I'm a Computer Information Systems graduate, early in my career. I work " +
-    "with Python for data analysis and Microsoft SQL Server, and I'm learning " +
-    "Power BI and Tableau to build dashboards.",
+    "on data analysis using Python, Microsoft SQL Server, and Power BI, where " +
+    "I build dashboards with DAX.",
   body: [
     "My Master's research at NCIT (Pokhara University) studied fairness in " +
     "mental-health sentiment analysis: I built RMH-Bias-10K, a 10,000-post Reddit " +
