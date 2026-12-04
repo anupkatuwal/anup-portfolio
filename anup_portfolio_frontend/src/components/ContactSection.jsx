@@ -7,6 +7,7 @@ import { Briefcase, FolderGit2, Mail } from "lucide-react";
 import { Section } from "./Section";
 import { apiFetch } from "../lib/api";
 import { useContent } from "../context/ContentContext";
+import { mailtoHref } from "../lib/contact";
 
 const EMPTY_FORM = { name: "", email: "", subject: "", message: "", company: "" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -138,7 +139,7 @@ export function ContactSection() {
                 <p className="request-code is-error">{status.code}</p>
                 <p>
                   {status.message}{" "}
-                  {status.code === "500" && <a className="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>}
+                  {status.code === "500" && <a className="link" href={mailtoHref(SITE)}>{SITE.email}</a>}
                 </p>
               </div>
             )}
@@ -154,7 +155,7 @@ export function ContactSection() {
 
       <ul className="contact-links" data-reveal>
         <li>
-          <a className="link" href={`mailto:${SITE.email}`}>
+          <a className="link" href={mailtoHref(SITE)}>
             <Mail size={18} strokeWidth={1.5} aria-hidden="true" /> Email
           </a>
         </li>

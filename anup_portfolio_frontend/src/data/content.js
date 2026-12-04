@@ -420,6 +420,8 @@ export const SITE = {
   lead: "Data analyst working in Python and SQL. I clean messy data, analyze it, and make the numbers make sense.",
   location: "Bhaktapur, Nepal",
   email: "contact@anup-katuwal.com.np",
+  // Every inbox the site's email links send to (see src/lib/contact.js).
+  emails: ["contact@anup-katuwal.com.np", "katuwalanup@gmail.com"],
   cvUrl: "/resume.pdf",
   siteUrl: "https://anup-katuwal.com.np",
   github: "https://github.com/anupkatuwal",

@@ -2,6 +2,7 @@
 # Stores contact-form messages in Neon Postgres; admin endpoints are JWT-gated.
 # Projects/skills/etc. are NOT here — they live in src/data/content.js.
 
+import hashlib
 import html
 import json as _json
 import logging
@@ -15,7 +16,7 @@ import jwt
 from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import (
     JSON, Boolean, DateTime, Integer, String, Text,
     create_engine, delete, func, select, text,
@@ -31,6 +32,10 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "")
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "")
 ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 JWT_ALGORITHM = "HS256"
+if SECRET_KEY and len(SECRET_KEY.encode()) < 32:
+    logging.getLogger("portfolio-api").warning(
+        "auth.weak_secret: SECRET_KEY is shorter than 32 bytes; use a long random value"
+    )
 JWT_TTL_HOURS = 12
 # Bind every admin token to this app: a token minted for anything else (or with
 # no iss/aud at all) is rejected, even if it was signed with the same key.
@@ -226,7 +231,7 @@ def enforce_rate_limit(
     db.commit()
 
 
-app = FastAPI(title="anup-portfolio API", docs_url=None, redoc_url=None)
+app = FastAPI(title="anup-portfolio API", docs_url=None, redoc_url=None, openapi_url=None)
 
 # Same-origin in production; CORS only for the Vite dev server.
 if not os.environ.get("VERCEL"):
@@ -333,7 +338,14 @@ def active_password_hash(db: Session) -> str:
     return row.password_hash if row else ADMIN_PASSWORD_HASH
 
 
-def require_admin(token: str = Depends(oauth2_scheme)) -> str:
+def password_version(password_hash: str) -> str:
+    """A short fingerprint of the current password hash, stored in each token.
+    Changing the password changes it, which logs out every older token —
+    including one that was stolen."""
+    return hashlib.sha256(password_hash.encode()).hexdigest()[:16]
+
+
+def require_admin(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> str:
     credentials_error = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired token",
@@ -346,13 +358,15 @@ def require_admin(token: str = Depends(oauth2_scheme)) -> str:
             algorithms=[JWT_ALGORITHM],
             audience=JWT_AUDIENCE,
             issuer=JWT_ISSUER,
-            options={"require": ["exp", "sub", "iss", "aud"]},
+            options={"require": ["exp", "sub", "iss", "aud", "pwv"]},
         )
     except jwt.PyJWTError:
         raise credentials_error
     username = payload.get("sub")
     if not username or username != ADMIN_USERNAME:
         raise credentials_error
+    if payload.get("pwv") != password_version(active_password_hash(db)):
+        raise credentials_error  # issued before the last password change
     return username
 
 
@@ -364,6 +378,18 @@ class ContactIn(BaseModel):
     subject: str = Field(min_length=1, max_length=200)
     message: str = Field(min_length=10, max_length=5000)
     company: str = ""  # honeypot — humans never see this field
+
+    @field_validator("name", "subject")
+    @classmethod
+    def _single_line(cls, value: str) -> str:
+        # These end up in the notification email's subject line; a newline or
+        # other control character there is never legitimate and is the classic
+        # way to smuggle extra headers into an email.
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+            raise ValueError("must be a single line of plain text")
+        if not value.strip():
+            raise ValueError("must not be blank")
+        return value
 
 
 class MessageOut(BaseModel):
@@ -539,6 +565,7 @@ def login(
             "aud": JWT_AUDIENCE,
             "iat": now,
             "exp": now + timedelta(hours=JWT_TTL_HOURS),
+            "pwv": password_version(pw_hash),
         },
         SECRET_KEY,
         algorithm=JWT_ALGORITHM,
