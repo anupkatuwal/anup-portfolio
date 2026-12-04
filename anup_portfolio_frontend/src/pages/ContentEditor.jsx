@@ -17,6 +17,7 @@ const SECTION_LABELS = {
   TRAINING: "Training",
   CERTIFICATIONS: "Certifications",
   FOUNDATIONS: "Foundations",
+  COURSES: "Certifications & training — homepage section",
   RESUME_HIGHLIGHTS: "Resume highlights",
   SKILL_MATRIX: "Skills matrix",
   TESTIMONIALS: "Testimonials — real, attributable quotes only",

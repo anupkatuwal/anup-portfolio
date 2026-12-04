@@ -806,6 +806,101 @@ section { padding-block: calc(var(--section-gap) / 2); }
 .chart-unit { font-size: 17px; fill: var(--muted); }
 
 /* =========================================================
+   CERTIFICATIONS — course cards, platform filter
+========================================================= */
+.course-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-5);
+}
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 6px var(--s-4);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+  transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.filter-btn:hover { color: var(--text); background: var(--surface-2); }
+.filter-btn[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.filter-count { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--muted); }
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+@media (max-width: 1023px) {
+  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .course-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.course {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  transition: border-color var(--t-base) var(--ease-out);
+}
+.course:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.course-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+}
+.course-title { font-size: var(--fs-h3); line-height: 1.3; }
+.course-meta, .course-date { color: var(--muted); font-size: var(--fs-small); }
+.course-date { font-family: var(--font-mono); font-size: var(--fs-mono); }
+
+.status-badge {
+  padding: 2px var(--s-2);
+  border: 1px solid currentColor;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  white-space: nowrap;
+}
+.status-badge--done { color: var(--data); }
+.status-badge--progress { color: var(--accent); }
+
+.course-progress { display: grid; gap: 6px; font-size: var(--fs-small); color: var(--text); }
+.progress-track { display: block; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.progress-fill { display: block; height: 100%; background: var(--accent); }
+
+.course-parts { font-size: var(--fs-small); }
+.course-parts summary {
+  cursor: pointer;
+  color: var(--text);
+  border-radius: var(--r-sm);
+}
+.course-parts ul { list-style: none; display: grid; gap: var(--s-2); margin-top: var(--s-2); padding-left: var(--s-3); border-left: var(--hairline); }
+
+.course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: auto;
+  padding-top: var(--s-2);
+}
+.course-actions .btn { flex: 1 1 auto; }
+
+/* =========================================================
    MOTION (§6) — reveal once on scroll; useReveal() adds the classes
 ========================================================= */
 .reveal-pending {

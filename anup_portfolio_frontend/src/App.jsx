@@ -9,6 +9,7 @@ import { AboutSection } from "./components/AboutSection";
 import { WorkSection } from "./components/WorkSection";
 import { StackSection } from "./components/StackSection";
 import { LogSection } from "./components/LogSection";
+import { CertificationsSection } from "./components/CertificationsSection";
 import { ContactSection } from "./components/ContactSection";
 import { StatusBar } from "./components/StatusBar";
 import { CommandPalette } from "./components/CommandPalette";
@@ -28,6 +29,7 @@ export default function App() {
         <WorkSection />
         <StackSection />
         <LogSection />
+        <CertificationsSection />
         <ContactSection />
       </main>
       <StatusBar />
