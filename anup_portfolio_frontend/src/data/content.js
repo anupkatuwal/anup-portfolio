@@ -231,8 +231,8 @@ export const PROJECTS = [
 export const ABOUT = {
   lead:
     "I'm a Computer Information Systems graduate, early in my career. I work " +
-    "with Python for data analysis and Microsoft SQL Server, and I'm learning " +
-    "Power BI and Tableau to build dashboards.",
+    "on data analysis using Python, Microsoft SQL Server, and Power BI, where " +
+    "I build dashboards with DAX.",
   body: [
     "My Master's research at NCIT (Pokhara University) studied fairness in " +
     "mental-health sentiment analysis: I built RMH-Bias-10K, a 10,000-post Reddit " +
@@ -420,6 +420,8 @@ export const SITE = {
   lead: "Data analyst working in Python and SQL. I clean messy data, analyze it, and make the numbers make sense.",
   location: "Bhaktapur, Nepal",
   email: "contact@anup-katuwal.com.np",
+  // Every inbox the site's email links send to (see src/lib/contact.js).
+  emails: ["contact@anup-katuwal.com.np", "katuwalanup@gmail.com"],
   cvUrl: "/resume.pdf",
   siteUrl: "https://anup-katuwal.com.np",
   github: "https://github.com/anupkatuwal",

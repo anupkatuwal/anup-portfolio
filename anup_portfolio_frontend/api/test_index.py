@@ -177,6 +177,37 @@ def test_change_password_happy_path_switches_credential():
     assert _login("brandnew123") is not None
     assert _login("testpass") is None
 
+    # The token issued before the change is now dead too.
+    r = client.get("/api/admin/messages", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 401
+
+
+def test_token_without_password_version_is_rejected():
+    import jwt as pyjwt
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc)
+    forged = pyjwt.encode(
+        {"sub": "admin", "iss": index.JWT_ISSUER, "aud": index.JWT_AUDIENCE,
+         "iat": now, "exp": now + timedelta(hours=1)},
+        index.SECRET_KEY, algorithm="HS256",
+    )
+    r = client.get("/api/admin/messages", headers={"Authorization": f"Bearer {forged}"})
+    assert r.status_code == 401
+
+
+def test_contact_rejects_newlines_in_subject_and_name():
+    r = client.post("/api/contact", json=_payload(subject="Hi\r\nBcc: victim@example.com"))
+    assert r.status_code == 422
+    r = client.post("/api/contact", json=_payload(name="Jane\nDoe"))
+    assert r.status_code == 422
+    r = client.post("/api/contact", json=_payload(subject="   "))
+    assert r.status_code == 422
+
+
+def test_openapi_schema_is_not_published():
+    assert client.get("/openapi.json").status_code == 404
+    assert client.get("/api/openapi.json").status_code == 404
+
 
 def test_admin_rejects_garbage_token():
     r = client.get("/api/admin/messages", headers={"Authorization": "Bearer not.a.real.token"})

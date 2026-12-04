@@ -42,7 +42,7 @@ const llms = `# ${SITE.name}
 Canonical site: ${SITE_URL}/
 
 ## Contact
-- Email: ${SITE.email}
+- Email: ${(SITE.emails || [SITE.email]).join(", ")}
 - GitHub: ${SITE.github}
 - LinkedIn: ${SITE.linkedin}
 

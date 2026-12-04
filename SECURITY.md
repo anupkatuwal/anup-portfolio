@@ -17,6 +17,9 @@ Please include steps to reproduce; expect a reply within a few days.
 | Rate limiting | `api/index.py` → `enforce_rate_limit` | DB-backed, so it survives serverless cold starts: contact 5/hour/IP, login 5/15min/IP. Keyed on `x-real-ip`, which Vercel overwrites and callers can't spoof |
 | Honeypot | `ContactIn.company` | Bots that fill it get a fake success; nothing is stored |
 | Admin auth | `require_admin` | HS256 JWT, 12h TTL, `iss`/`aud`/`exp`/`sub` all required — a token signed with the same key but minted for anything else is rejected |
+| Logout on password change | `password_version` / `require_admin` | Each token carries a fingerprint of the password hash (`pwv`); changing the password invalidates every older token, including a stolen one |
+| Single-line contact fields | `ContactIn._single_line` | `name`/`subject` reject newlines and control characters, so nothing can be smuggled into the notification email's headers |
+| No API schema published | `FastAPI(openapi_url=None)` | `/openapi.json`, `/docs`, `/redoc` all 404 |
 | Password storage | `bcrypt` | Hash check always runs so response timing doesn't leak whether the username was right |
 | Stored-content URL validation | `_validate_content` | `github`/`live`/`link` fields must be `http(s):`, `mailto:` or a `/relative` path — no `javascript:`/`data:` |
 | Email escaping | `_notify` | All submitter-supplied fields are HTML-escaped before going into the notification email |

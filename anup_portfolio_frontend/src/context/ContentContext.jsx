@@ -8,6 +8,20 @@ import { apiFetch } from "../lib/api";
 
 const ContentContext = createContext(DEFAULT_CONTENT);
 
+const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+// Saved sections replace the defaults, except plain-object sections (SITE,
+// RESEARCH, INTERESTS…), which merge field by field: a field added to
+// content.js after the admin last saved (e.g. SITE.emails) still shows up.
+// eslint-disable-next-line react-refresh/only-export-components
+export function mergeContent(defaults, stored) {
+  const out = { ...defaults };
+  for (const [key, value] of Object.entries(stored)) {
+    out[key] = isPlainObject(value) && isPlainObject(defaults[key]) ? { ...defaults[key], ...value } : value;
+  }
+  return out;
+}
+
 export function ContentProvider({ children }) {
   const [content, setContent] = useState(DEFAULT_CONTENT);
 
@@ -18,7 +32,7 @@ export function ContentProvider({ children }) {
         if (cancelled || !stored || typeof stored !== "object") return;
         if (Object.keys(stored).length === 0) return; // nothing saved yet
         // Overlay saved sections on top of defaults; missing sections fall back.
-        setContent((prev) => ({ ...prev, ...stored }));
+        setContent((prev) => mergeContent(prev, stored));
       })
       .catch(() => {
         /* offline / DB down — keep bundled defaults */
