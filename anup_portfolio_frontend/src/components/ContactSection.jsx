@@ -1,4 +1,4 @@
-// src/components/ContactSection.jsx — `05 / contact`, styled as an API
+// src/components/ContactSection.jsx — `06 / contact`, styled as an API
 // request (DESIGN.md §5.10). Posts to our own API (/api/contact), which
 // stores messages in Neon Postgres. The hidden "company" field is a
 // honeypot: bots that fill it get a fake success and nothing is saved.
@@ -79,7 +79,7 @@ export function ContactSection() {
   };
 
   return (
-    <Section id="contact" index="05" label="contact" title="Get in touch">
+    <Section id="contact" index="06" label="contact" title="Get in touch">
       <div className="request card" data-reveal>
         <div className="request-head">
           <span><span className="request-method">POST</span> /contact</span>

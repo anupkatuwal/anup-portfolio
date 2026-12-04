@@ -14,6 +14,8 @@
 /* ── SKILLS ───────────────────────────────────────────────────────────────────
    Each row = one domain. `primary: true` items render highlighted chips.     */
 
+import { COURSES } from "./certifications.js";
+
 export const PRIMARY_SKILLS = ["Python", "SQL (MySQL)", "ETL", "Pandas"];
 
 export const SKILLS = [
@@ -141,7 +143,6 @@ export const FOUNDATIONS = [
     label: "Foundations",
     items: [
       "Python for Everybody (Univ. of Michigan)",
-      "Intro to Generative AI (Google Cloud)",
       "Business Analysis with Spreadsheets (Coursera)",
       "WordPress Website Build (Coursera)",
     ],
@@ -158,7 +159,7 @@ export const RESUME_HIGHLIGHTS = [
   "Master of Computer Information System (MCIS) — CGPA 3.71 (NCIT, Pokhara University)",
   "FairBERT thesis: fine-tuned BERT on 10,000 Reddit posts · 84% accuracy · 35% mean bias reduction (80% on dialect)",
   "Upwork Proposal Automation Agent · cuts proposal time from 20 min to under 2 min",
-  "Google Data Analytics (6/9) · Python for Everybody · AWS · Intro to GenAI certified",
+  "Google Data Analytics (6/9) · Python for Everybody · AWS certified",
   "Currently training: Advanced Data Analysis with Python at Broadway Infosys (started May 2026)",
 ];
 
@@ -557,6 +558,7 @@ export const DEFAULT_CONTENT = {
   TRAINING,
   CERTIFICATIONS,
   FOUNDATIONS,
+  COURSES,
   RESUME_HIGHLIGHTS,
   SKILL_MATRIX,
   TESTIMONIALS,

@@ -7,6 +7,7 @@ export const NAV_LINKS = [
   { label: "Work",    id: "work" },
   { label: "Stack",   id: "stack" },
   { label: "Log",     id: "log" },
+  { label: "Certifications", id: "certifications" },
   { label: "Contact", id: "contact" },
 ];
 
