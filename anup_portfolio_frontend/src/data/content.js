@@ -416,8 +416,8 @@ export const SKILL_MATRIX = {
 export const SITE = {
   name: "Anup Katuwal",
   handle: "anup.katuwal",
-  role: "Backend Developer & Data Analyst",
-  lead: "Backend developer turning into a data analyst. I build APIs, clean data, and make numbers make sense.",
+  role: "Data Analyst",
+  lead: "Data analyst working in Python and SQL. I clean messy data, analyze it, and make the numbers make sense.",
   location: "Bhaktapur, Nepal",
   email: "contact@anup-katuwal.com.np",
   cvUrl: "/resume.pdf",
@@ -430,10 +430,9 @@ export const SITE = {
     query: "SELECT focus, stack\nFROM anup WHERE year = 2026;",
     rows: [
       { focus: "Data analytics", stack: "Python · pandas · SQL" },
-      { focus: "Backend APIs",   stack: "FastAPI · Java · Spring" },
       { focus: "ML research",    stack: "BERT · fairness" },
     ],
-    footer: "3 rows · 12ms",
+    footer: "2 rows · 12ms",
   },
 };
 
@@ -442,7 +441,7 @@ export const SITE = {
 
 export const ABOUT_SPEC = [
   { key: "based_in",  value: "Bhaktapur, Nepal" },
-  { key: "focus",     value: "Data analytics · Backend" },
+  { key: "focus",     value: "Data analytics · ML research" },
   { key: "education", value: "MCIS, Pokhara University · BSc CIS, Columbia College (Denver)" },
   { key: "languages", value: "Python · SQL · Java" },
   { key: "currently", value: "Advanced Data Analysis with Python, Broadway Infosys" },
