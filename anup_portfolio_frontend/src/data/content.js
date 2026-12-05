@@ -237,7 +237,7 @@ export const ABOUT = {
     "I've worked with data and software since 2018: first as a teaching " +
     "assistant for Database Management Systems at the College of Applied " +
     "Business, then supervising junior developers on Java and Spring Boot " +
-    "projects, then four years of machine-learning thesis research at NCIT — " +
+    "projects, then Master's thesis research in machine learning at NCIT — " +
     "and freelancing on Upwork since 2021.",
     "My Master's research at NCIT (Pokhara University) studied fairness in " +
     "mental-health sentiment analysis: I built RMH-Bias-10K, a 10,000-post Reddit " +
