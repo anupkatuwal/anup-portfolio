@@ -235,10 +235,15 @@ export const PROJECTS = [
 
 export const ABOUT = {
   lead:
-    "I'm a Computer Information Systems graduate, early in my career. I work " +
-    "on data analysis using Python, Microsoft SQL Server, and Power BI, where " +
-    "I build dashboards with DAX.",
+    "I'm a data analyst with a Computer Information Systems background. I work " +
+    "with Python, Microsoft SQL Server, and Power BI, where I build dashboards " +
+    "with DAX.",
   body: [
+    "I've worked with data and software since 2018: first as a teaching " +
+    "assistant for Database Management Systems at the College of Applied " +
+    "Business, then supervising junior developers on Java and Spring Boot " +
+    "projects, then Master's thesis research in machine learning at NCIT — " +
+    "and freelancing on Upwork since 2021.",
     "My Master's research at NCIT (Pokhara University) studied fairness in " +
     "mental-health sentiment analysis: I built RMH-Bias-10K, a 10,000-post Reddit " +
     "corpus, and fine-tuned BERT with adversarial debiasing and counterfactual " +
@@ -247,8 +252,6 @@ export const ABOUT = {
     "risk analysis with a Power BI dashboard, an agent that drafts " +
     "proposals, and this site. Several were built with the help of AI coding " +
     "tools — the projects are open on GitHub if you want to look.",
-    "Before that I taught database design as a lab TA at the College of Applied " +
-    "Business and supervised junior developers on Java and Spring Boot work.",
   ],
   milestones: [
     {
@@ -422,7 +425,11 @@ export const SITE = {
   name: "Anup Katuwal",
   handle: "anup.katuwal",
   role: "Data Analyst",
-  lead: "Data analyst working in Python and SQL. I clean messy data, analyze it, and make the numbers make sense.",
+  lead: "I turn messy data into clear answers for business decisions — using Python, SQL Server and Power BI.",
+  // Plain-English line under the query.sql card in the hero.
+  valueNote:
+    "In plain terms: I find out what is behind a business number — for example, " +
+    "which loans are most likely to go bad — and put it in a dashboard people can act on.",
   location: "Bhaktapur, Nepal",
   email: "contact@anup-katuwal.com.np",
   // Every inbox the site's email links send to (see src/lib/contact.js).
@@ -451,7 +458,7 @@ export const ABOUT_SPEC = [
   { key: "focus",     value: "Data analytics · ML research" },
   { key: "education", value: "MCIS, Pokhara University · BSc CIS, Columbia College (Denver)" },
   { key: "languages", value: "Python · SQL · Java" },
-  { key: "currently", value: "Advanced Data Analysis with Python, Broadway Infosys" },
+  { key: "currently", value: "Open to Data / Business Analyst roles" },
 ];
 
 /* ── STACK ────────────────────────────────────────────────────────────────────
@@ -497,8 +504,8 @@ export const PROJECT_NOTES = [
     tag: "ANALYTICS · BI",
     category: "analytics",
     problem: "Which bank loans go bad, and what do they have in common?",
-    approach: "Cleaned and analyzed 38,576 loans in Python (pandas), then built a Power BI dashboard with 12 DAX measures.",
-    outcome: "Loan grade was the strongest risk signal: 5.7% of grade A loans defaulted vs. 31.3% of grade G.",
+    approach: "Cleaned and analyzed 38,576 loans issued in 2021 in Python (pandas), then built a Power BI dashboard with 12 DAX measures and slicers for grade, term, purpose and state.",
+    outcome: "13.8% of loans went bad ($28.2M lost). Loan grade was the strongest risk signal: 5.7% of grade A loans defaulted vs. 31.3% of grade G.",
     screenshot: "/loan-dashboard.png",
     screenshotAlt:
       "Power BI dashboard: 39K applications, $436M funded, 13.8% bad loans; " +

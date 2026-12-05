@@ -5,6 +5,7 @@
 import React, { useState } from "react";
 import { Briefcase, FolderGit2, Mail } from "lucide-react";
 import { Section } from "./Section";
+import { CopyEmailButton } from "./CopyEmailButton";
 import { apiFetch } from "../lib/api";
 import { useContent } from "../context/ContentContext";
 import { mailtoHref } from "../lib/contact";
@@ -168,6 +169,9 @@ export function ContactSection() {
           <a className="link" href={SITE.github} target="_blank" rel="noreferrer">
             <FolderGit2 size={18} strokeWidth={1.5} aria-hidden="true" /> GitHub
           </a>
+        </li>
+        <li>
+          <CopyEmailButton className="link link-button" />
         </li>
       </ul>
     </Section>

@@ -68,6 +68,13 @@ test("screenshot modal opens labelled and closes back to the button", async () =
   await userEvent.click(within(dialog).getByRole("button", { name: /close/i }));
   expect(dialog.open).toBe(false);
   expect(trigger).toHaveFocus();
+
+  // Esc closes it too (the browser fires "cancel" then closes a modal <dialog>).
+  await userEvent.click(trigger);
+  expect(dialog.open).toBe(true);
+  dialog.close();
+  expect(dialog.open).toBe(false);
+  expect(trigger).toHaveFocus();
 });
 
 test("every project screenshot points to a file that exists in public/", () => {

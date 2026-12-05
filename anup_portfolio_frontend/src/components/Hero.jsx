@@ -2,6 +2,7 @@
 // in content.js; scripts/prerender-home.mjs renders the same markup.
 import React from "react";
 import { SqlConsole } from "./SqlConsole";
+import { CopyEmailButton } from "./CopyEmailButton";
 import { useContent } from "../context/ContentContext";
 
 export function Hero() {
@@ -16,12 +17,14 @@ export function Hero() {
           <p className="hero-lead">{SITE.lead}</p>
 
           <SqlConsole console={SITE.console} />
+          {SITE.valueNote && <p className="hero-value">{SITE.valueNote}</p>}
 
           <div className="hero-actions">
             <a href="#work" className="btn btn-primary">View work</a>
             <a href={SITE.cvUrl} className="btn btn-secondary" target="_blank" rel="noreferrer">
               Download CV
             </a>
+            <CopyEmailButton />
           </div>
         </div>
 
