@@ -500,7 +500,10 @@ export const PROJECT_NOTES = [
     approach: "Cleaned and analyzed 38,576 loans in Python (pandas), then built a Power BI dashboard with 12 DAX measures.",
     outcome: "Loan grade was the strongest risk signal: 5.7% of grade A loans defaulted vs. 31.3% of grade G.",
     screenshot: "/loan-dashboard.png",
-    screenshotAlt: "Power BI dashboard for the bank loan risk analysis",
+    screenshotAlt:
+      "Power BI dashboard: 39K applications, $436M funded, 13.8% bad loans; " +
+      "bad-loan rate rises from about 6% for grade A to 31% for grade G; " +
+      "slicers for grade, term, purpose and state",
   },
   {
     id: "upwork-agent",
@@ -523,6 +526,7 @@ export const PROJECT_NOTES = [
   {
     id: "portfolio",
     tag: "WEB · BACKEND",
+    aiBuilt: true,
     problem: "Site content had to be editable without a code change or redeploy.",
     approach: "React + Vite front end on a FastAPI serverless API (Vercel), with content in Postgres edited through a login-protected admin panel.",
     outcome: "Content changes go live from /admin, behind rate limiting and strict security headers.",

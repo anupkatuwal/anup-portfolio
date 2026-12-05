@@ -1,6 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { WorkSection } from "./WorkSection";
+import { ScreenshotModal } from "./ScreenshotModal";
+import { PROJECT_NOTES } from "../data/content";
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+// Tests run from anup_portfolio_frontend/ (vitest root).
+const PUBLIC_DIR = path.join(globalThis.process.cwd(), "public");
 
 // jsdom has <dialog> but not showModal()/close().
 beforeAll(() => {
@@ -44,13 +51,29 @@ test("filter tabs show with 5+ projects and narrow the grid", async () => {
   expect(titles).toEqual(["Upwork Proposal Automation Agent", "AI Daily Briefing"]);
 });
 
-test("dashboard screenshot opens in a labelled modal and closes back to the button", async () => {
+test("loan card opens the dashboard screenshot", async () => {
   render(<WorkSection />);
+  const loan = within(card("Bank Loan Risk Analysis & Dashboard"));
+  await userEvent.click(loan.getByRole("button", { name: /view dashboard/i }));
+  const dialog = screen.getByRole("dialog", { name: "Bank Loan Risk Analysis & Dashboard" });
+  expect(within(dialog).getByRole("img", { name: /power bi dashboard/i })).toHaveAttribute("src", "/loan-dashboard.png");
+});
+
+test("screenshot modal opens labelled and closes back to the button", async () => {
+  render(<ScreenshotModal src="/x.png" alt="Power BI dashboard" title="Bank Loan Risk Analysis & Dashboard" />);
   const trigger = screen.getByRole("button", { name: /view dashboard/i });
   await userEvent.click(trigger);
   const dialog = screen.getByRole("dialog", { name: "Bank Loan Risk Analysis & Dashboard" });
-  expect(within(dialog).getByRole("img", { name: /power bi dashboard/i })).toHaveAttribute("src", "/loan-dashboard.png");
+  expect(within(dialog).getByRole("img", { name: /power bi dashboard/i })).toHaveAttribute("src", "/x.png");
   await userEvent.click(within(dialog).getByRole("button", { name: /close/i }));
   expect(dialog.open).toBe(false);
   expect(trigger).toHaveFocus();
+});
+
+test("every project screenshot points to a file that exists in public/", () => {
+  for (const n of PROJECT_NOTES) {
+    if (!n.screenshot) continue;
+    expect(n.screenshot.startsWith("/"), n.screenshot).toBe(true);
+    expect(existsSync(path.join(PUBLIC_DIR, n.screenshot)), `missing public${n.screenshot}`).toBe(true);
+  }
 });
