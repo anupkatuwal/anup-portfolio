@@ -111,6 +111,11 @@ function pageHtml(p) {
           <h2 id="problem">Problem</h2>
           <p>${esc(w.problem)}</p>
         </section>
+        ${w.approach ? `<section class="article-section" aria-labelledby="approach">
+          <h2 id="approach">Approach</h2>
+          <p>${esc(w.approach)}</p>
+        </section>` : ""}
+        ${w.aiBuilt ? `<p class="project-ai">built with AI coding tools</p>` : ""}
         ${w.outcome ? `<section class="article-section" aria-labelledby="outcome">
           <h2 id="outcome">Outcome</h2>
           <p>${esc(w.outcome)}</p>

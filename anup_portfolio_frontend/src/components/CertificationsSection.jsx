@@ -14,6 +14,7 @@ const FILTERS = [
 ];
 
 const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" };
+const INITIAL_COURSES = 4;
 
 function StatusBadge({ status }) {
   const done = status === "completed";
@@ -24,13 +25,13 @@ function StatusBadge({ status }) {
   );
 }
 
-function CourseCard({ c }) {
+function CourseCard({ c, hidden = false }) {
   const date = formatMonth(c.date);
   const parts = (c.parts || []).filter((p) => p && p.name);
   const meta = [c.provider, c.provider?.includes(c.platform) ? null : c.platform].filter(Boolean).join(" · ");
 
   return (
-    <article className="card course" aria-labelledby={`course-${c.id}`}>
+    <article className="card course" aria-labelledby={`course-${c.id}`} hidden={hidden}>
       <div className="course-top">
         <StatusBadge status={c.status} />
         {date && (
@@ -104,10 +105,15 @@ function CourseCard({ c }) {
 export function CertificationsSection() {
   const { COURSES = [] } = useContent();
   const [filter, setFilter] = useState("all");
+  const [expanded, setExpanded] = useState(false);
   if (!COURSES.length) return null;
 
   const sorted = sortCourses(COURSES);
   const visible = filterCourses(sorted, filter);
+  // Newest first; the rest stay in the markup (for crawlers) but hidden until
+  // "Show all" is pressed.
+  const collapsible = visible.length > INITIAL_COURSES;
+  const shown = expanded || !collapsible ? visible.length : INITIAL_COURSES;
   const count = (id) => (id === "all" ? sorted.length : sorted.filter((c) => platformGroup(c) === id).length);
 
   return (
@@ -125,10 +131,23 @@ export function CertificationsSection() {
           </button>
         ))}
       </div>
-      <p className="visually-hidden" aria-live="polite">{visible.length} courses shown</p>
-      <div className="course-grid" data-reveal>
-        {visible.map((c) => <CourseCard key={c.id} c={c} />)}
+      <p className="visually-hidden" aria-live="polite">{shown} of {visible.length} courses shown</p>
+      <div id="course-grid" className="course-grid" data-reveal>
+        {visible.map((c, i) => <CourseCard key={c.id} c={c} hidden={i >= shown} />)}
       </div>
+      {collapsible && (
+        <div className="course-more">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-expanded={expanded}
+            aria-controls="course-grid"
+            onClick={() => setExpanded((v) => !v)}
+          >
+            {expanded ? "Show fewer" : `Show all (${visible.length})`}
+          </button>
+        </div>
+      )}
     </Section>
   );
 }
