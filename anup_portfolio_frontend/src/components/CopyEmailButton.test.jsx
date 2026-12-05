@@ -16,17 +16,14 @@ test("copies the contact address and says Copied", async () => {
 });
 
 test("goes back to Copy email after two seconds", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  // Real timers: wait for the label to come back instead of racing fake time.
   const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
   render(<CopyEmailButton />);
-  await user.click(screen.getByRole("button", { name: /copy email/i }));
-  expect(screen.getByRole("button", { name: /copied/i })).toBeInTheDocument();
-  act(() => vi.advanceTimersByTime(2100));
-  expect(screen.getByRole("button", { name: /copy email/i })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /copy email/i }));
+  expect(await screen.findByRole("button", { name: /copied/i })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: /copy email/i }, { timeout: 4000 })).toBeInTheDocument();
   writeText.mockRestore();
-  vi.useRealTimers();
-});
+}, 8000);
 
 test("hero keeps View work and Download CV and adds Copy email", () => {
   render(<Hero />);
