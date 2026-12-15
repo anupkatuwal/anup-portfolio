@@ -3,7 +3,11 @@
 Keep this short. One active task at a time.
 
 ## Now
-- Python data analysis project in `data-analysis-project/` — skeleton done (folders, README, requirements). Waiting for Anup to upload the dataset; then build notebook: load → questions → clean → EDA → KPIs → insights
+- Python data analysis project (`data-analysis-project/`) — teaching Anup step by step, line by line. He writes the code in his own Jupyter (Windows, conda env "analytics", Python 3.12+); dataset is Mall_Customers.csv (200 rows, committed to data/raw/). His working notebook + clean CSV live on HIS machine, not in this repo.
+  Progress: Phase 1 Load ✓, Phase 2 Understand ✓, Phase 3 Questions ✓, Phase 4 Clean/validate ✓ (data was already clean; renamed cols to customer_id/gender/age/income_k/spending_score, saved mall_customers_clean.csv), Phase 5 EDA ✓ (histograms, income-vs-spending scatter ~0.01 corr → 5 blobs, the key insight).
+  PAUSED mid Phase 6 (Segmentation): gave him label_segment() rule + df.apply(..., axis=1) + value_counts. Waiting on his value_counts output.
+  NEXT when resumed: profile segments with groupby/agg, colour scatter by segment, optional KMeans validation, then Phase 7 KPIs (honest — NO revenue/AOV, no dates), Phase 8 insights, then his exercises.
+  Teaching notes: he makes typos (figsize, quotes on column names, name=value args) — keep giving copy-ready cells, one change at a time, read tracebacks bottom-up. Correct mistakes directly (his preference).
 
 ## Next
 - Anup fills the 3 Upwork TODO bullets in EXPERIENCES (content.js comments or /admin)
