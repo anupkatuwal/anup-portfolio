@@ -3,7 +3,7 @@
 Keep this short. One active task at a time.
 
 ## Now
-- (none)
+- Python data analysis project in `data-analysis-project/` — skeleton done (folders, README, requirements). Waiting for Anup to upload the dataset; then build notebook: load → questions → clean → EDA → KPIs → insights
 
 ## Next
 - Anup fills the 3 Upwork TODO bullets in EXPERIENCES (content.js comments or /admin)
