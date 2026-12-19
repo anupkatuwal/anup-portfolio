@@ -16,11 +16,11 @@
 
 import { COURSES } from "./certifications.js";
 
-export const PRIMARY_SKILLS = ["Python", "SQL (MySQL)", "ETL", "Pandas"];
+export const PRIMARY_SKILLS = ["Python", "SQL", "Pandas", "Power BI"];
 
 export const SKILLS = [
-  { domain: "data & ml",    items: ["Python", "Pandas", "NumPy", "SQL (MySQL)", "ETL Pipelines", "Data Warehousing", "Star Schema", "BERT", "Transformers", "Scikit-learn", "Fairness Metrics"] },
-  { domain: "engineering",  items: ["FastAPI", "React", "Vite", "REST APIs", "PostgreSQL", "GitHub Actions"] },
+  { domain: "data & ml",    items: ["Python", "Pandas", "NumPy", "SQL (MySQL, SQL Server)", "Data Cleaning", "BERT", "Transformers", "Scikit-learn", "Fairness Metrics"] },
+  { domain: "engineering",  items: ["Java", "Spring Boot (code review)", "FastAPI (AI-assisted)", "GitHub Actions"] },
   { domain: "tools",        items: ["Git", "Jupyter", "Google Colab", "VS Code", "Linux", "Power BI"] },
 ];
 
@@ -30,36 +30,35 @@ export const SKILLS = [
 
 export const EXPERIENCES = [
   {
-    role: "Freelance Developer",
+    role: "Freelance Data Analyst & Software Developer",
     org: "Upwork",
-    period: "Jan 2021 — present",
+    period: "Nov 2024 — present",
     location: "Remote",
-    // TODO(Anup): add up to 3 bullets from real Upwork work, then move them
-    // into the array below. Only results you can back up in an interview.
-    // TODO bullet 1: e.g. the kind of data / automation work clients hired you for
-    // TODO bullet 2: e.g. tools used on a specific job (Python, SQL, Power BI…)
-    // TODO bullet 3: e.g. an outcome a client confirmed (only if true)
-    bullets: [],
+    bullets: [
+      "Delivered a FastAPI task for a Microsoft Research client over five days, using AI coding tools.",
+      "Earned a 5.0-star client rating on that engagement.",
+      "Scope client requirements, write proposals, and deliver data and software tasks with AI-assisted workflows.",
+    ],
   },
   {
-    role: "Graduate Researcher — NLP & Data Analytics",
+    role: "Graduate Researcher, Master's Thesis",
     org: "NCIT, Pokhara University",
     period: "Apr 2022 – Apr 2026",
     location: "Kathmandu, Nepal",
     bullets: [
-      "Built data pipelines to preprocess and analyze 10,000 Reddit posts using Python and SQL.",
-      "Thesis: FairBERT — bias mitigation in mental-health sentiment analysis using fine-tuned BERT (84% accuracy, macro-F1 0.688, written in IEEE format).",
-      "Designed and maintained structured databases for storing research outputs and experimental results.",
+      "Built RMH-Bias-10K, a 10,000-post Reddit mental-health dataset, for thesis research.",
+      "Fine-tuned BERT with fairness techniques (FairBERT): 84.0% accuracy, with dialect bias (DPD) cut from 0.327 to 0.066.",
+      "Wrote the thesis in IEEE format.",
     ],
   },
   {
-    role: "Consultant Supervisor",
-    org: "Bhatta IT Consultancy Services (Remote — Austin, TX)",
+    role: "Freelance Development Supervisor",
+    org: "Engaged by the director of a US IT consultancy (Austin, TX)",
     period: "Jan 2021 — Jul 2022",
-    location: "Kathmandu, Nepal",
+    location: "Remote from Kathmandu, Nepal",
     bullets: [
-      "Supervised junior developers on Java and Spring Boot projects.",
-      "Code review, mentorship, and pair-programming to improve team quality.",
+      "Supervised junior developers working in Java and Spring Boot.",
+      "Ran code reviews and mentored the team on coding standards.",
     ],
   },
   {
@@ -68,8 +67,7 @@ export const EXPERIENCES = [
     period: "Feb 2018 — Sep 2018",
     location: "Kathmandu, Nepal",
     bullets: [
-      "Delivered MySQL lab sessions covering database design, normalization, stored procedures, and complex SQL queries for 30+ students.",
-      "Developed hands-on exercises on relational schema design, data modeling, and ETL fundamentals.",
+      "Led MySQL lab sessions for BBA students and helped them with SQL queries and schema design.",
     ],
   },
 ];
@@ -152,7 +150,7 @@ export const FOUNDATIONS = [
       "WordPress Website Build (Coursera)",
     ],
     note: "",
-    link: "https://www.linkedin.com/in/anupkatuwal1989/details/certifications/",
+    link: "https://www.linkedin.com/in/katuwalanup/details/certifications/",
     linkLabel: "view credentials ↗",
   },
 ];
@@ -161,11 +159,11 @@ export const FOUNDATIONS = [
    Bullet list shown next to the Download PDF button.                         */
 
 export const RESUME_HIGHLIGHTS = [
-  "Master of Computer Information System (MCIS) — CGPA 3.71 (NCIT, Pokhara University)",
-  "FairBERT thesis: fine-tuned BERT on 10,000 Reddit posts · 84% accuracy · 35% mean bias reduction (80% on dialect)",
-  "Upwork Proposal Automation Agent · job post in, tailored proposal out (Claude API + Google Docs)",
-  "Google Data Analytics (6/9) · Python for Everybody · AWS certified",
-  "Currently training: Advanced Data Analysis with Python at Broadway Infosys (started May 2026)",
+  "Master of Computer Information Systems (MCIS), CGPA 3.71, NCIT, Pokhara University",
+  "FairBERT thesis: fine-tuned BERT on 10,000 Reddit posts, 84% accuracy, dialect bias cut from 0.327 to 0.066",
+  "Bank loan risk analysis: 38,576 loans analyzed in pandas, plus a Power BI dashboard with 12 DAX measures",
+  "Advanced Data Analysis with Python, Broadway Infosys (135 hours, May to Aug 2026)",
+  "Google Data Analytics (6 of 9 courses) · Python for Everybody (University of Michigan)",
 ];
 
 /* ── PROJECTS ─────────────────────────────────────────────────────────────────
@@ -235,23 +233,23 @@ export const PROJECTS = [
 
 export const ABOUT = {
   lead:
-    "I'm a data analyst with a Computer Information Systems background. I work " +
-    "with Python, Microsoft SQL Server, and Power BI, where I build dashboards " +
-    "with DAX.",
+    "I'm a data analyst with a master's in Computer Information Systems. I clean " +
+    "and analyze data in Python (pandas) and SQL, and I'm building my Power BI " +
+    "and SQL Server skills.",
   body: [
-    "I've worked with data and software since 2018: first as a teaching " +
+    "I've worked around data and software since 2018. I started as a teaching " +
     "assistant for Database Management Systems at the College of Applied " +
-    "Business, then supervising junior developers on Java and Spring Boot " +
-    "projects, then Master's thesis research in machine learning at NCIT — " +
-    "and freelancing on Upwork since 2021.",
-    "My Master's research at NCIT (Pokhara University) studied fairness in " +
-    "mental-health sentiment analysis: I built RMH-Bias-10K, a 10,000-post Reddit " +
-    "corpus, and fine-tuned BERT with adversarial debiasing and counterfactual " +
-    "augmentation to cut demographic bias without giving up accuracy.",
-    "Alongside that I learn by building projects end to end: a bank loan " +
-    "risk analysis with a Power BI dashboard, an agent that drafts " +
-    "proposals, and this site. Several were built with the help of AI coding " +
-    "tools — the projects are open on GitHub if you want to look.",
+    "Business, where I ran MySQL labs. From 2021 to 2022 I supervised junior " +
+    "Java and Spring Boot developers as a freelancer, and I've freelanced on " +
+    "Upwork since November 2024.",
+    "For my master's thesis at NCIT (Pokhara University), I studied fairness in " +
+    "mental-health sentiment analysis. I built RMH-Bias-10K, a 10,000-post Reddit " +
+    "dataset, and fine-tuned BERT with fairness techniques to reduce demographic " +
+    "bias. I used AI coding tools for parts of the code.",
+    "I'm looking for data analyst and systems analyst work: turning business " +
+    "questions into clean data, clear reports and well-documented systems. I'm " +
+    "also learning data engineering. Some projects here were built with the help " +
+    "of AI coding tools, and each one says so. The code is on GitHub.",
   ],
   milestones: [
     {
@@ -399,20 +397,21 @@ export const RESEARCH = {
 
 export const SKILL_MATRIX = {
   using: [
-    "Python — data analysis",
+    "Python for data analysis",
     "pandas / NumPy",
-    "Microsoft SQL Server",
-    "SQL queries & schema design",
-    "BERT / Transformers (thesis)",
-    "Scikit-learn (thesis)",
+    "SQL queries (joins, aggregation, filtering)",
+    "MySQL",
+    "Excel",
+    "Jupyter",
+    "Git & GitHub",
+    "BERT / scikit-learn (thesis)",
     "Technical writing (IEEE format)",
     "Teaching & mentoring",
-    "Git & GitHub",
   ],
   learning: [
-    "Power BI — dashboards",
-    "Tableau — dashboards",
-    "ETL pipelines & data warehousing",
+    "Power BI & DAX",
+    "SQL Server (T-SQL)",
+    "Data engineering (ETL, data warehousing)",
   ],
 };
 
@@ -425,7 +424,7 @@ export const SITE = {
   name: "Anup Katuwal",
   handle: "anup.katuwal",
   role: "Data Analyst",
-  lead: "I turn messy data into clear answers for business decisions — using Python, SQL Server and Power BI.",
+  lead: "I clean, analyze and visualize data with Python and SQL, and I build Power BI dashboards that answer business questions.",
   // Plain-English line under the query.sql card in the hero.
   valueNote:
     "In plain terms: I find out what is behind a business number — for example, " +
@@ -437,14 +436,14 @@ export const SITE = {
   cvUrl: "/resume.pdf",
   siteUrl: "https://anup-katuwal.com.np",
   github: "https://github.com/anupkatuwal",
-  linkedin: "https://www.linkedin.com/in/anupkatuwal1989",
+  linkedin: "https://www.linkedin.com/in/katuwalanup",
   available: true,
   console: {
     file: "query.sql",
     query: "SELECT focus, stack\nFROM anup WHERE year = 2026;",
     rows: [
       { focus: "Data analytics", stack: "Python · pandas · SQL" },
-      { focus: "ML research",    stack: "BERT · fairness" },
+      { focus: "Dashboards",     stack: "Power BI · DAX" },
     ],
     footer: "2 rows · 12ms",
   },
@@ -455,22 +454,21 @@ export const SITE = {
 
 export const ABOUT_SPEC = [
   { key: "based_in",  value: "Bhaktapur, Nepal" },
-  { key: "focus",     value: "Data analytics · ML research" },
+  { key: "focus",     value: "Data analytics · BI reporting · systems analysis" },
   { key: "education", value: "MCIS, Pokhara University · BSc CIS, Columbia College (Denver)" },
   { key: "languages", value: "Python · SQL · Java" },
-  { key: "currently", value: "Open to Data / Business Analyst roles" },
+  { key: "currently", value: "Open to Data Analyst and Systems Analyst roles" },
 ];
 
 /* ── STACK ────────────────────────────────────────────────────────────────────
    The stack table. No ratings, no logos.                                    */
 
 export const STACK = [
-  { area: "Languages", tools: "Python, SQL, Java",          use: "Analysis, APIs, scripting" },
-  { area: "Data",      tools: "pandas, PostgreSQL, MySQL",  use: "Cleaning, querying, modelling" },
-  { area: "BI",        tools: "Power BI, DAX",              use: "Dashboards, reporting" },
-  { area: "Backend",   tools: "FastAPI, Spring Boot",       use: "REST APIs, services" },
-  { area: "Cloud",     tools: "Google Cloud, Firebase",     use: "Hosting, auth, storage" },
-  { area: "ML",        tools: "BERT, scikit-learn",         use: "NLP, fairness research" },
+  { area: "Languages", tools: "Python, SQL, Java",                       use: "Analysis, querying, scripting" },
+  { area: "Data",      tools: "pandas, NumPy, SQL Server, MySQL",        use: "Cleaning, analysis, querying" },
+  { area: "BI",        tools: "Power BI, DAX, Excel",                    use: "Dashboards, reporting" },
+  { area: "ML",        tools: "BERT, scikit-learn",                      use: "Thesis research" },
+  { area: "Tools",     tools: "Git, GitHub, Jupyter, AI coding tools",   use: "Version control, notebooks" },
 ];
 
 /* ── PROJECT NOTES ────────────────────────────────────────────────────────────
