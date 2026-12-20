@@ -6,10 +6,10 @@ Keep this short. One active task at a time.
 - (none)
 
 ## Next
-- Anup fills the 3 Upwork TODO bullets in EXPERIENCES (content.js comments or /admin)
 - Anup updates /admin-saved SITE, ABOUT, ABOUT_SPEC, PROJECTS, PROJECT_NOTES, RESUME_HIGHLIGHTS so the new copy shows
 
 ## Done
+- Site copy refresh (branch `update-site-copy`): new SITE lead/console, ABOUT, ABOUT_SPEC, STACK, EXPERIENCES (Upwork Nov 2024–present with 3 bullets, freelance supervisor row corrected), RESUME_HIGHLIGHTS, SKILL_MATRIX; new LinkedIn link; resume.pdf replaced with the Dec 12 master résumé (MCIS 2021–2026)
 - Recruiter pass PR 2 (#28) — Problem → Approach → Outcome cards, filter tabs, loan dashboard modal (public/loan-dashboard.png), "built with AI coding tools" labels, time-saved claims removed, certifications show 4 + "Show all (8)", freelance TODO comments
 - Recruiter pass PR 1 (#27) — new hero lead, plain-English line under query.sql, Copy email (hero + contact), About since-2018 paragraph, ABOUT_SPEC currently → "Open to Data / Business Analyst roles"
 - Loan project card, admin-controlled order, degree name, ETL project removed (branch `add-loan-project`, merged)
