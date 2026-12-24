@@ -3,9 +3,11 @@
 Keep this short. One active task at a time.
 
 ## Now
-- (none)
+- Security, data, CMS cleanup and SEO pass (branch `claude/security-data-cleanup`, from `main`): waiting for Anup to review the diff
 
 ## Next
+- Before merging that branch: check production `SECRET_KEY` is at least 32 bytes, or /admin login stops working
+- Audit fixes are on `claude/pensive-bell-q6o0c0`, also unmerged; the two branches overlap, so merge one and then update the other
 - Anup updates /admin-saved SITE, ABOUT, ABOUT_SPEC, PROJECTS, PROJECT_NOTES, RESUME_HIGHLIGHTS so the new copy shows
 
 ## Done

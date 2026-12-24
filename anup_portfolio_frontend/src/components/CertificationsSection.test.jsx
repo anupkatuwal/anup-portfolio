@@ -1,8 +1,9 @@
 import React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CertificationsSection } from "./CertificationsSection";
+import { ContentProvider } from "../context/ContentContext";
 
 describe("CertificationsSection", () => {
   it("shows the 4 newest first and the rest behind Show all (8)", async () => {
@@ -46,5 +47,17 @@ describe("CertificationsSection", () => {
     if (more) await userEvent.click(more);
     expect(screen.queryByRole("heading", { name: /python for everybody/i })).toBeNull();
     expect(screen.getByRole("heading", { name: /java se 8 & 11 exam-prep/i })).toBeInTheDocument();
+  });
+
+  it("shows saved courses but no button for an unsafe link", async () => {
+    const course = { id: "x", name: "Saved course", platform: "Coursera", status: "completed", date: "2026-01" };
+    const parts = [{ name: "Part one", verifyUrl: "/\\evil.example" }];
+    const saved = { COURSES: [{ ...course, verifyUrl: "//evil.example/cert", syllabusUrl: "/syllabus.pdf", parts }] };
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(saved)));
+    render(<ContentProvider><CertificationsSection /></ContentProvider>);
+    expect(await screen.findByRole("heading", { name: "Saved course" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /verify/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /view saved course syllabus/i })).toHaveAttribute("href", "/syllabus.pdf");
+    fetchSpy.mockRestore();
   });
 });

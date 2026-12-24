@@ -5,6 +5,7 @@ import { apiFetch } from "../lib/api";
 import { ContentEditor } from "./ContentEditor";
 
 const TOKEN_KEY = "admin_token";
+const MAX_INBOX_ROWS = 500; // the API returns at most this many, newest first
 
 function LoginForm({ onLogin }) {
   const [username, setUsername] = useState("");
@@ -72,7 +73,7 @@ function LoginForm({ onLogin }) {
   );
 }
 
-function ChangePassword({ token, onAuthError }) {
+function ChangePassword({ token, onToken, onAuthError }) {
   const [current, setCurrent]   = useState("");
   const [next, setNext]         = useState("");
   const [confirm, setConfirm]   = useState("");
@@ -94,12 +95,16 @@ function ChangePassword({ token, onAuthError }) {
     }
     setSaving(true);
     try {
-      await apiFetch("/api/admin/password", {
+      const data = await apiFetch("/api/admin/password", {
         method: "POST",
         token,
         body: { current_password: current, new_password: next },
       });
-      setStatus("Password changed ✓ — use it next time you sign in.");
+      // The change signs out every older token, this one included; the reply
+      // carries a fresh one.
+      window.sessionStorage.setItem(TOKEN_KEY, data.access_token);
+      onToken(data.access_token);
+      setStatus("Password changed ✓ — every other session has been signed out.");
       setCurrent("");
       setNext("");
       setConfirm("");
@@ -111,7 +116,7 @@ function ChangePassword({ token, onAuthError }) {
       } else if (err.status === 400) {
         setError(err.detail || "That password can’t be used.");
       } else if (err.status === 429) {
-        setError("Too many attempts — wait a bit and try again.");
+        setError("Too many attempts — wait 15 minutes and try again.");
       } else {
         setError("Could not change the password. Try again.");
       }
@@ -212,6 +217,9 @@ function Inbox({ token, onLogout }) {
     <>
       {error && <p className="form-status error" role="alert">{error}</p>}
       {messages === null && <p className="card-text">Loading…</p>}
+      {messages?.length >= MAX_INBOX_ROWS && (
+        <p className="card-text">Showing the newest {MAX_INBOX_ROWS} messages. Delete some to see older ones.</p>
+      )}
       {messages?.length === 0 && <p className="card-text">No messages yet.</p>}
 
       <div className="admin-list">
@@ -315,7 +323,7 @@ export default function Admin() {
 
             {tab === "content" && <ContentEditor token={token} onAuthError={logout} />}
             {tab === "messages" && <Inbox token={token} onLogout={logout} />}
-            {tab === "password" && <ChangePassword token={token} onAuthError={logout} />}
+            {tab === "password" && <ChangePassword token={token} onToken={setToken} onAuthError={logout} />}
           </>
         ) : (
           <LoginForm onLogin={setToken} />
