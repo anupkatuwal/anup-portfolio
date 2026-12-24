@@ -6,10 +6,14 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { PROJECTS, PROJECT_NOTES } from "../src/data/content.js";
+import { BUILD_CONTENT } from "../dist-ssr/entry-server.js";
 import { liveLinkLabel, workItems } from "../src/lib/projects.js";
-import { esc, headerHtml, footerHtml } from "./site-chrome.mjs";
+import { esc, footerHtml, headerHtml, jsonForScript } from "./site-chrome.mjs";
 import { themeInitTag } from "./theme-init.mjs";
+
+const { PROJECT_NOTES } = BUILD_CONTENT;
+// The id becomes a folder name and a URL, so only plain slugs get a page.
+const PROJECTS = BUILD_CONTENT.PROJECTS.filter((p) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id));
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
@@ -40,8 +44,10 @@ function pageHtml(p) {
     description: p.description,
     url,
     ...(p.github ? { codeRepository: p.github } : {}),
-    ...(stack ? { programmingLanguage: stack } : {}),
-    author: { "@type": "Person", name: AUTHOR, url: `${SITE_URL}/` },
+    ...(stack ? { keywords: stack } : {}),
+    image: `${SITE_URL}/og.png`,
+    inLanguage: "en",
+    author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: AUTHOR, url: `${SITE_URL}/` },
   };
   const breadcrumb = {
     "@type": "BreadcrumbList",
@@ -51,7 +57,7 @@ function pageHtml(p) {
       { "@type": "ListItem", position: 3, name: p.title, item: url },
     ],
   };
-  const jsonld = JSON.stringify({ "@context": "https://schema.org", "@graph": [software, breadcrumb] });
+  const jsonld = jsonForScript({ "@context": "https://schema.org", "@graph": [software, breadcrumb] });
 
   const w = workItems(PROJECTS, PROJECT_NOTES).find((x) => x.id === p.id);
   const chips = w.stack.map((t) => `<li class="chip">${esc(t)}</li>`).join("");
@@ -82,11 +88,16 @@ function pageHtml(p) {
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="${url}" />
     <meta property="og:type" content="article" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="${AUTHOR}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(desc)}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:image" content="${SITE_URL}/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Anup Katuwal — Data Analyst" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(desc)}" />

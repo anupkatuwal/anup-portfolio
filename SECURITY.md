@@ -14,14 +14,17 @@ Please include steps to reproduce; expect a reply within a few days.
 |---|---|---|
 | CSP, HSTS, frame/COOP/Permissions headers | `vercel.json` | `default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`, `upgrade-insecure-requests` |
 | Cross-origin write guard (CSRF) | `api/index.py` → `guard_cross_origin_writes` | Every `POST/PUT/PATCH/DELETE` under `/api/` must carry an `Origin` (or `Referer`) matching the host it was served on, or one of `ALLOWED_ORIGINS`. Blocks the "hidden form on another site posts to your API" attack that CORS does **not** stop |
-| Rate limiting | `api/index.py` → `enforce_rate_limit` | DB-backed, so it survives serverless cold starts: contact 5/hour/IP, login 5/15min/IP. Keyed on `x-real-ip`, which Vercel overwrites and callers can't spoof |
+| Rate limiting | `api/index.py` → `enforce_rate_limit` | DB-backed, so it survives serverless cold starts: contact 5/hour/IP, login 5/15min/IP, password change 5/15min/IP. Keyed on `x-real-ip`, which Vercel overwrites and callers can't spoof. Only an HMAC-SHA256 of the address is stored; rows older than 1 hour are deleted by the next request that is allowed through a limiter |
+| Signing key length | `secret_key_ok` | A `SECRET_KEY` under 32 bytes disables admin login and rejects every token |
+| Environment gates | `ON_VERCEL` | Localhost origins are trusted only off Vercel; `x-forwarded-host` only on it |
+| Database timeouts | `get_engine` | 5s to connect, 8s per statement; failures return a plain 503 |
 | Honeypot | `ContactIn.company` | Bots that fill it get a fake success; nothing is stored |
 | Admin auth | `require_admin` | HS256 JWT, 12h TTL, `iss`/`aud`/`exp`/`sub` all required — a token signed with the same key but minted for anything else is rejected |
-| Logout on password change | `password_version` / `require_admin` | Each token carries a fingerprint of the password hash (`pwv`); changing the password invalidates every older token, including a stolen one |
-| Single-line contact fields | `ContactIn._single_line` | `name`/`subject` reject newlines and control characters, so nothing can be smuggled into the notification email's headers |
+| Logout on password change | `password_version` / `require_admin` | Each token carries a fingerprint of the password hash (`pwv`); changing the password invalidates every older token, including a stolen one. The session that made the change gets a new token |
+| Single-line contact fields | `ContactIn._single_line` | `name`/`subject` reject newlines and control characters (including U+0085, U+2028 and U+2029), so nothing can be smuggled into the notification email's headers |
 | No API schema published | `FastAPI(openapi_url=None)` | `/openapi.json`, `/docs`, `/redoc` all 404 |
 | Password storage | `bcrypt` | Hash check always runs so response timing doesn't leak whether the username was right |
-| Stored-content URL validation | `_validate_content` | `github`/`live`/`link` fields must be `http(s):`, `mailto:` or a `/relative` path — no `javascript:`/`data:` |
+| Stored-content allowlists | `_validate_sections`, `_validate_content` | Only known sections are saved or served. Link and image fields (including every `*Url`) must be `http(s)://`, `mailto:` or a `/relative` path — no `javascript:`, `data:` or `//other-site` |
 | Email escaping | `_notify` | All submitter-supplied fields are HTML-escaped before going into the notification email |
 | `/admin` kept out of search | `vercel.json` + `Admin.jsx` | `X-Robots-Tag: noindex` header plus a `<meta name="robots">` override. Deliberately **not** in `robots.txt` — a `Disallow` line advertises the path to everyone while stopping nobody |
 | No SPA catch-all for assets | `vercel.json` rewrites | Only extensionless paths fall through to `index.html`; a missing `.pdf`/`.png`/`.js` returns a real 404 (`dist/404.html`) instead of the app shell with a 200 |

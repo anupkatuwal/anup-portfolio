@@ -13,11 +13,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import {
-  SITE, STACK, EXPERIENCES, EDUCATION, PROJECTS, PROJECT_NOTES, RESEARCH,
-} from "../src/data/content.js";
+import { EDUCATION } from "../src/data/content.js";
 import { workItems } from "../src/lib/projects.js";
-import { render } from "../dist-ssr/entry-server.js";
+import { BUILD_CONTENT, render } from "../dist-ssr/entry-server.js";
+
+const { SITE, STACK, EXPERIENCES, PROJECTS, PROJECT_NOTES, RESEARCH } = BUILD_CONTENT;
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const SITE_URL = (process.env.VITE_SITE_URL || "https://anup-katuwal.com.np").replace(/\/+$/, "");
@@ -31,7 +31,7 @@ if (!src.includes(MARKER)) {
   console.error("prerender-home: <!--ssg--> marker not found in dist/index.html — refusing to write.");
   process.exit(1);
 }
-writeFileSync(indexPath, src.replace(MARKER, `<div id="root" data-ssr>${html}</div>`));
+writeFileSync(indexPath, src.replace(MARKER, () => `<div id="root" data-ssr>${html}</div>`));
 
 // llms.txt — a plain-text summary for AI answer engines, which increasingly
 // mediate "who is this person" queries. Same facts as the page, no markup.

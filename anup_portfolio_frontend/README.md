@@ -12,7 +12,8 @@ Browser ── https://<site>/            static React build (Vercel CDN)
         ── https://<site>/admin       same SPA, lazy-loaded admin chunk
         ── https://<site>/api/*       FastAPI serverless function (api/index.py)
                                           │
-                                          └── Neon Postgres (pooled, table: contact_messages)
+                                          └── Neon Postgres (pooled; messages, saved content,
+                                              rate limits, admin password)
 ```
 
 - The public page is a single React bundle; `/admin` and `/research` are
@@ -31,23 +32,23 @@ Browser ── https://<site>/            static React build (Vercel CDN)
   `dist/index.html`.
 - The contact form posts to `/api/contact` (validation, honeypot, 5/hour rate
   limit). Messages are read/managed at `/admin`.
-- Performance budget (checked against `npm run build`): JS ≤ 80 KB gzip,
-  CSS ≤ 10 KB gzip, hero image ≤ 60 KB. (Raised from 75/8 when the research
-  and blog content moved into `content.js` — the post bodies ship in the main
-  bundle because the whole content document is one object. Current: ~78 KB JS,
-  ~8.3 KB CSS.)
+- Performance budget (checked against `npm run build`): JS ≤ 85 KB gzip,
+  CSS ≤ 10 KB gzip, hero image ≤ 60 KB. (Current: ~83 KB JS, ~6.6 KB CSS.)
 
 ## Environment variables
 
 | Variable | Where | What |
 |---|---|---|
 | `DATABASE_URL` | Vercel + local `.env` | Neon **pooled** connection string (host contains `-pooler`) |
-| `SECRET_KEY` | Vercel + local `.env` | JWT signing key — `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `SECRET_KEY` | Vercel + local `.env` | JWT signing key, **at least 32 bytes** or admin login is disabled — `python -c "import secrets; print(secrets.token_hex(32))"` |
 | `ADMIN_USERNAME` | Vercel + local `.env` | Admin login name |
 | `ADMIN_PASSWORD_HASH` | Vercel + local `.env` | bcrypt hash of the admin password (never the plaintext) |
 | `RESEND_API_KEY` | Vercel + local `.env` (optional) | Resend API key — enables email notification on each contact-form submit. Without it, messages are still saved and readable at `/admin`; no email is sent. |
 | `CONTACT_NOTIFY_TO` | Vercel (optional) | Where notifications are delivered; comma-separated for multiple inboxes. Default: `katuwalanup@gmail.com` |
 | `CONTACT_NOTIFY_FROM` | Vercel (optional) | Sender for notifications. Default: `Portfolio Contact <onboarding@resend.dev>` |
+| `DEPLOY_HOOK_URL` | Vercel (optional) | Deploy hook called after each `/admin` content save |
+| `BUILD_WITH_SAVED_CONTENT` | Vercel (optional) | `1` prerenders the content saved in `/admin` |
+| `ALLOWED_ORIGINS` | Vercel (optional) | Extra origins allowed to write to the API, comma-separated |
 | `VITE_SITE_URL` | Vercel (optional) | Public site URL; falls back to the value in `vite.config.js` |
 
 ## Contact-form email notifications
@@ -76,33 +77,41 @@ mail).
 
 ## Editing site content
 
-All text content (about, projects, skills, experience, education,
-certifications, resume highlights, research/thesis, testimonials)
-lives in **`src/data/content.js`** — edit that one file and push; nothing else
-needs touching. The file has an editing guide at the top, and every section is
-also editable at `/admin`.
+The defaults live in **`src/data/content.js`** (certifications in
+`src/data/certifications.js`). `/admin` can override them without a code change:
 
-Two things to know:
+- `/admin` saves **only what differs** from the defaults. A section marked
+  "edited" hides later changes to the same section in `content.js`, until you
+  choose "Use the default for this section" and save.
+- "Reset everything" deletes all saved content (`DELETE /api/content`).
+- Saves reach visitors within about 5 minutes (CDN cache).
+- `EDUCATION` only feeds `llms.txt`, so it is edited in `content.js` alone.
+- A new section needs its key in `DEFAULT_CONTENT` **and** in
+  `CONTENT_SECTIONS` in `api/index.py`; a backend test compares the two.
 
-- **Hero copy** is JSX in `src/components/Hero.jsx` and is mirrored by hand in
-  the `HERO` object in `scripts/prerender-home.mjs`. Change one, change both.
-- **Testimonials** ship empty on purpose. Add only real, attributable quotes
-  you have permission to publish — the section renders nothing until then, and
-  entries without both `quote` and `name` are skipped.
+### Optional: rebuild on save
+
+The prerendered HTML (what crawlers and link previews read) is built from
+`content.js`, so by default it doesn't include `/admin` edits. To include them:
+
+1. Vercel → Project → Settings → Git → Deploy Hooks: create one for `main`.
+2. Set `DEPLOY_HOOK_URL` to that URL and `BUILD_WITH_SAVED_CONTENT` to `1`, then redeploy.
+
+Treat the hook URL as a password: anyone who has it can start builds.
 
 ### Design system
 
-Tokens live at the top of `src/styles.css`: navy `#0A1F44`, silver `#E0E0E0`,
-accent teal `#00BFA6`; Merriweather for headings, Roboto for body text,
-JetBrains Mono for eyebrows and metrics (all self-hosted via `@fontsource`,
-imported in `src/main.jsx`). Light is the default theme; dark is a neutral
-ink/charcoal variant (navy is the brand colour, not the dark surface) — every
-colour is defined in both.
+Colors, fonts, sizes and spacing are CSS variables in `src/styles/tokens.css`,
+for both the dark (default) and light themes. Fonts: Inter Tight (headings),
+Inter (body), JetBrains Mono (labels and data), all self-hosted.
 
-Section and card reveals are driven by `src/lib/useScrollReveal.js`: the CSS
-holds `.card`, `.section-title` and friends at `opacity: 0` until the hook adds
-`is-visible`, so **any new page that renders those classes must call the hook**
-or its content stays invisible.
+`/assets/*` and `/fonts/*` are cached by browsers for a year. Vite puts a hash
+in `/assets` names, but **`/fonts` names are fixed: to change a font, give the
+file a new name** and update `tokens.css`, `index.html` and
+`scripts/prerender-projects.mjs`.
+
+Scroll reveals are driven by `src/lib/useReveal.js`. Content is visible by
+default and only hidden once that hook runs, so nothing depends on JavaScript.
 
 Research charts are hand-rolled inline SVG (`src/components/BarChart.jsx`) —
 no chart library, so the strict CSP in `vercel.json` (`script-src 'self'`)
@@ -130,6 +139,7 @@ npm run dev            # http://localhost:5173
 # backend (separate terminal)
 python3 -m venv .venv && .venv/bin/pip install -r api/requirements.txt uvicorn
 set -a && source .env && set +a
+.venv/bin/python api/index.py    # first run only: creates the database tables
 .venv/bin/uvicorn api.index:app --port 8000
 ```
 
@@ -141,6 +151,6 @@ commit it.
 ## Stack
 
 - **Frontend:** React 19, Vite 7, plain CSS (`src/styles.css`), Vercel Analytics (cookieless)
-- **Backend:** FastAPI (single file, `api/index.py`), SQLAlchemy 2 + psycopg, JWT auth, slowapi rate limiting
+- **Backend:** FastAPI (single file, `api/index.py`), SQLAlchemy 2 + psycopg, JWT auth, Postgres-backed rate limiting
 - **Database:** Neon Postgres (pooled connection string, NullPool on the app side)
 - **Hosting:** Vercel — static frontend + Python serverless function under `/api`

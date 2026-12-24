@@ -11,18 +11,7 @@
 // Vercel rebuilds). For day-to-day edits, use the admin panel instead.
 // ──────────────────────────────────────────────────────────────────────────────
 
-/* ── SKILLS ───────────────────────────────────────────────────────────────────
-   Each row = one domain. `primary: true` items render highlighted chips.     */
-
 import { COURSES } from "./certifications.js";
-
-export const PRIMARY_SKILLS = ["Python", "SQL", "Pandas", "Power BI"];
-
-export const SKILLS = [
-  { domain: "data & ml",    items: ["Python", "Pandas", "NumPy", "SQL (MySQL, SQL Server)", "Data Cleaning", "BERT", "Transformers", "Scikit-learn", "Fairness Metrics"] },
-  { domain: "engineering",  items: ["Java", "Spring Boot (code review)", "FastAPI (AI-assisted)", "GitHub Actions"] },
-  { domain: "tools",        items: ["Git", "Jupyter", "Google Colab", "VS Code", "Linux", "Power BI"] },
-];
 
 /* ── EXPERIENCE ───────────────────────────────────────────────────────────────
    Newest first. `minor: true` renders a compact card with `description`
@@ -72,7 +61,9 @@ export const EXPERIENCES = [
   },
 ];
 
-/* ── EDUCATION ──────────────────────────────────────────────────────────── */
+/* ── EDUCATION ────────────────────────────────────────────────────────────────
+   Not shown on the page and not editable in /admin: it only feeds llms.txt
+   (scripts/prerender-home.mjs). The page shows ABOUT_SPEC instead.          */
 
 export const EDUCATION = [
   {
@@ -87,83 +78,6 @@ export const EDUCATION = [
     period: "2010 – 2014",
     details: "GPA 3.36 · Focus on information systems and programming.",
   },
-];
-
-/* ── CERTIFICATIONS & TRAINING ────────────────────────────────────────────────
-   `note` shows as a badge (e.g. "In Progress"). `id` is the credential ID
-   (not currently displayed, kept for reference).                             */
-
-export const TRAINING = [
-  {
-    name: "Advanced Data Analysis with Python",
-    org: "Broadway Infosys",
-    period: "May 2026 – Running",
-    note: "In Progress",
-    tag: "training",
-  },
-];
-
-/* Featured certifications get full cards; everything in FOUNDATIONS renders
-   as a single compact line with one link. */
-export const CERTIFICATIONS = [
-  {
-    name: "Google Data Analytics Certificate",
-    org: "Google on Coursera",
-    period: "Jul 2024",
-    note: "In Progress — 6/9 courses",
-    tag: "cert",
-  },
-  {
-    name: "Building Modern Java Applications on AWS",
-    org: "Amazon Web Services (AWS)",
-    period: "Mar 2022",
-    link: "https://coursera.org/verify/VY4V3AXMX2S7",
-    tag: "cert",
-  },
-  {
-    name: "AWS Cloud Technical Essentials",
-    org: "Amazon Web Services (AWS)",
-    period: "Jan 2022",
-    link: "https://coursera.org/share/28d3e6ca9e7dd3b819459f047bea25a2",
-    tag: "cert",
-  },
-];
-
-export const FOUNDATIONS = [
-  {
-    label: "Java foundations",
-    items: [
-      "TestPrep Java SE 8 Programmer I",
-      "SE 8 Classes & Objects",
-      "SE 8 Methods & Encapsulation",
-      "SE 11 Arrays & Program Flow",
-    ],
-    note: "Skillsoft / Metrix Learning · Dec 2021",
-    link: "/cert-java-se8.pdf",
-    linkLabel: "download certificate ↗",
-  },
-  {
-    label: "Foundations",
-    items: [
-      "Python for Everybody (Univ. of Michigan)",
-      "Business Analysis with Spreadsheets (Coursera)",
-      "WordPress Website Build (Coursera)",
-    ],
-    note: "",
-    link: "https://www.linkedin.com/in/katuwalanup/details/certifications/",
-    linkLabel: "view credentials ↗",
-  },
-];
-
-/* ── RESUME HIGHLIGHTS ────────────────────────────────────────────────────────
-   Bullet list shown next to the Download PDF button.                         */
-
-export const RESUME_HIGHLIGHTS = [
-  "Master of Computer Information Systems (MCIS), CGPA 3.71, NCIT, Pokhara University",
-  "FairBERT thesis: fine-tuned BERT on 10,000 Reddit posts, 84% accuracy, dialect bias cut from 0.327 to 0.066",
-  "Bank loan risk analysis: 38,576 loans analyzed in pandas, plus a Power BI dashboard with 12 DAX measures",
-  "Advanced Data Analysis with Python, Broadway Infosys (135 hours, May to Aug 2026)",
-  "Google Data Analytics (6 of 9 courses) · Python for Everybody (University of Michigan)",
 ];
 
 /* ── PROJECTS ─────────────────────────────────────────────────────────────────
@@ -227,9 +141,7 @@ export const PROJECTS = [
 ];
 
 /* ── ABOUT ────────────────────────────────────────────────────────────────────
-   Short academic + professional bio shown in the About section.
-   `milestones` is no longer rendered (Education covers it); kept so saved
-   content keeps its shape.                                                 */
+   Short academic + professional bio shown in the About section.             */
 
 export const ABOUT = {
   lead:
@@ -251,23 +163,6 @@ export const ABOUT = {
     "also learning data engineering. Some projects here were built with the help " +
     "of AI coding tools, and each one says so. The code is on GitHub.",
   ],
-  milestones: [
-    {
-      year: "2010 – 2014",
-      title: "B.Sc. in Computer Information Systems",
-      detail: "Columbia College, Denver, Colorado · GPA 3.36",
-    },
-    {
-      year: "2021 – 2026",
-      title: "Master of Computer Information System",
-      detail: "NCIT, Pokhara University · CGPA 3.71",
-    },
-    {
-      year: "2024 – present",
-      title: "Research & Applied Projects",
-      detail: "FairBERT thesis · loan risk analysis · data automation",
-    },
-  ],
 };
 
 /* ── RESEARCH ─────────────────────────────────────────────────────────────────
@@ -282,13 +177,6 @@ export const RESEARCH = {
   period: "2024 – 2026",
   keywords: ["Fairness in NLP", "BERT", "Adversarial Debiasing", "Counterfactual Augmentation", "Mental Health"],
   thesisUrl: "https://github.com/anupkatuwal/bias-aware-sentiment-analysis-mental-health",
-  /* The metric row on the homepage. Every figure is from the abstract below. */
-  metrics: [
-    { value: "84.0%",         label: "accuracy" },
-    { value: "0.688",         label: "macro-F1" },
-    { value: "−35.4%",        label: "mean DPD" },
-    { value: "0.327 → 0.066", label: "dialect DPD" },
-  ],
   abstract:
     "Sentiment classifiers trained on social-media mental-health text inherit the " +
     "demographic skew of their training data, and the resulting error is not evenly " +
@@ -386,32 +274,6 @@ export const RESEARCH = {
     'S. Barocas, M. Hardt, and A. Narayanan, Fairness and Machine Learning: Limitations and Opportunities. Cambridge, MA, USA: MIT Press, 2023.',
     'S. Blodgett, S. Barocas, H. Daumé III, and H. Wallach, "Language (technology) is power: A critical survey of ‘bias’ in NLP," in Proc. ACL, Online, 2020, pp. 5454–5476.',
     'Y. Ganin and V. Lempitsky, "Unsupervised domain adaptation by backpropagation," in Proc. Int. Conf. Machine Learning, Lille, France, 2015, pp. 1180–1189.',
-  ],
-};
-
-/* ── SKILLS MATRIX ────────────────────────────────────────────────────────────
-   Grouped by how well established each skill is, deliberately without
-   numeric proficiency ratings — a "4/5" is a claim nobody can check and
-   which the site owner never made. `using` is current working knowledge;
-   `learning` is in progress and labelled as such on the page.            */
-
-export const SKILL_MATRIX = {
-  using: [
-    "Python for data analysis",
-    "pandas / NumPy",
-    "SQL queries (joins, aggregation, filtering)",
-    "MySQL",
-    "Excel",
-    "Jupyter",
-    "Git & GitHub",
-    "BERT / scikit-learn (thesis)",
-    "Technical writing (IEEE format)",
-    "Teaching & mentoring",
-  ],
-  learning: [
-    "Power BI & DAX",
-    "SQL Server (T-SQL)",
-    "Data engineering (ETL, data warehousing)",
   ],
 };
 
@@ -538,63 +400,20 @@ export const PROJECT_NOTES = [
   },
 ];
 
-/* ── TESTIMONIALS ─────────────────────────────────────────────────────────────
-   Intentionally empty. Add only real, attributable quotes you have permission
-   to publish — the section renders nothing while this list is empty.
-   Shape: { quote, name, role, org }                                         */
-
-export const TESTIMONIALS = [];
-
-/* ── INTERESTS ────────────────────────────────────────────────────────────────
-   The "beyond work" section. Facts here come from Anup directly — training
-   since early 2017, breaks for the first COVID wave, an ACL reconstruction
-   and a torn right lateral deltoid. Don't embellish them.
-   Set `photo` to "" to run the section text-only.                          */
-
-export const INTERESTS = {
-  eyebrow: "// beyond work",
-  title: "Training",
-  body: [
-    "I've been training since early 2017 — bodybuilding and general fitness.",
-    "The only real breaks have been the first wave of COVID and two injuries: " +
-    "an ACL reconstruction and a torn right lateral deltoid. I came back from " +
-    "both, and have been consistent either side of them.",
-  ],
-  facts: [
-    { label: "Training since", value: "2017" },
-    { label: "Longest breaks", value: "COVID · ACL reconstruction · delt tear" },
-  ],
-  /* Up to two photos, rendered side by side. `src` is the path without an
-     extension — each needs a .webp and a .jpg in public/. Leave the array
-     empty to run the section text-only. */
-  photos: [
-    { src: "/training-1", alt: "Anup Katuwal at the gym, holding a back double-biceps pose" },
-    { src: "/training-2", alt: "Anup Katuwal, physique progress photo" },
-  ],
-};
-
 /* ── AGGREGATE ────────────────────────────────────────────────────────────────
    The full content document, in the same shape the admin panel edits and the
-   API stores. Order of keys here defines the order sections appear in /admin. */
+   API stores. Order of keys here defines the order sections appear in /admin.
+   The API only accepts these keys: keep CONTENT_SECTIONS in api/index.py in
+   step (a backend test compares the two).                                   */
 
 export const DEFAULT_CONTENT = {
   SITE,
   ABOUT,
   ABOUT_SPEC,
   STACK,
-  PRIMARY_SKILLS,
-  SKILLS,
   EXPERIENCES,
-  EDUCATION,
-  TRAINING,
-  CERTIFICATIONS,
-  FOUNDATIONS,
   COURSES,
-  RESUME_HIGHLIGHTS,
-  SKILL_MATRIX,
-  TESTIMONIALS,
   PROJECTS,
   PROJECT_NOTES,
   RESEARCH,
-  INTERESTS,
 };

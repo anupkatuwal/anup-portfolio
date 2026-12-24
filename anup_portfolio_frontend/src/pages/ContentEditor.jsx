@@ -1,29 +1,25 @@
 // src/pages/ContentEditor.jsx
 // A generic structured editor for the whole site-content document. It edits a
-// draft (defaults overlaid with whatever is saved), then PUTs the full document
-// to /api/content. Handles every section shape in content.js: arrays of strings
+// draft (defaults overlaid with whatever is saved), then PUTs only what differs
+// from the defaults to /api/content, so sections left alone keep following
+// content.js. "Reset everything" DELETEs the saved copy. Handles every section shape in content.js: arrays of strings
 // (one-per-line), arrays of records (add/delete/reorder + per-field inputs),
 // and booleans.
 import React, { useEffect, useState } from "react";
 import { DEFAULT_CONTENT } from "../data/content";
 import { apiFetch } from "../lib/api";
+import { diffContent, mergeContent, sameContent } from "../lib/content";
 
 const SECTION_LABELS = {
-  ABOUT: "About — bio & academic timeline",
-  PRIMARY_SKILLS: "Primary skills — highlighted chips",
-  SKILLS: "Skills",
+  SITE: "Site — name, hero text, links",
+  ABOUT: "About — bio",
+  ABOUT_SPEC: "About — fact table",
+  STACK: "Stack",
   EXPERIENCES: "Experience",
-  EDUCATION: "Education",
-  TRAINING: "Training",
-  CERTIFICATIONS: "Certifications",
-  FOUNDATIONS: "Foundations",
-  COURSES: "Certifications & training — homepage section",
-  RESUME_HIGHLIGHTS: "Resume highlights",
-  SKILL_MATRIX: "Skills matrix",
-  TESTIMONIALS: "Testimonials — real, attributable quotes only",
-  PROJECTS: "Projects",
+  COURSES: "Certifications & training",
+  PROJECTS: "Projects — order, links, descriptions",
+  PROJECT_NOTES: "Projects — card text",
   RESEARCH: "Research — thesis page",
-  INTERESTS: "Beyond work — training",
 };
 
 const MULTILINE_KEYS = new Set(["description", "details", "abstract", "detail", "excerpt", "lead", "quote"]);
@@ -37,7 +33,7 @@ function blankTemplate(items) {
   const tmpl = {};
   for (const item of items) {
     for (const [k, v] of Object.entries(item)) {
-      if (k in tmpl) continue;
+      if (Object.hasOwn(tmpl, k)) continue;
       if (typeof v === "boolean") tmpl[k] = false;
       else if (Array.isArray(v)) tmpl[k] = [];
       else if (v && typeof v === "object") tmpl[k] = {};
@@ -189,22 +185,30 @@ function Section({ name, value, onChange }) {
   return <Field name={name} value={value} onChange={onChange} />;
 }
 
+const DEPLOY_NOTE = {
+  started: " A rebuild has started too.",
+  failed: " The rebuild could not be started: check DEPLOY_HOOK_URL in Vercel.",
+};
+const LIVE_NOTE = "The public site updates within about 5 minutes.";
+
 export function ContentEditor({ token, onAuthError }) {
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    apiFetch("/api/content")
+    // The query string skips the CDN's copy, which can be minutes old.
+    apiFetch(`/api/content?edit=${Date.now()}`)
       .then((stored) => {
         if (cancelled) return;
-        const overlay = stored && typeof stored === "object" ? stored : {};
-        setDraft({ ...clone(DEFAULT_CONTENT), ...overlay });
+        setDraft(mergeContent(clone(DEFAULT_CONTENT), stored));
       })
       .catch(() => {
-        if (!cancelled) setDraft(clone(DEFAULT_CONTENT));
+        // Don't open the editor on defaults: saving would wipe the saved copy.
+        if (!cancelled) setLoadError(true);
       });
     return () => {
       cancelled = true;
@@ -213,13 +217,14 @@ export function ContentEditor({ token, onAuthError }) {
 
   const setSection = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
 
-  const save = async () => {
+  const send = async (request, done) => {
     setSaving(true);
     setError("");
     setStatus("");
     try {
-      await apiFetch("/api/content", { method: "PUT", body: cleanDeep(draft), token });
-      setStatus("Saved ✓ — refresh the public site to see your changes.");
+      const res = await apiFetch("/api/content", { ...request, token });
+      setStatus(`${done} ${LIVE_NOTE}${DEPLOY_NOTE[res?.deploy] || ""}`);
+      return true;
     } catch (err) {
       if (err.status === 401) return onAuthError();
       if (err.status === 400) setError(err.detail || "Validation failed — check your URLs.");
@@ -230,6 +235,21 @@ export function ContentEditor({ token, onAuthError }) {
     }
   };
 
+  const save = () =>
+    send({ method: "PUT", body: diffContent(cleanDeep(DEFAULT_CONTENT), cleanDeep(draft)) }, "Saved ✓");
+
+  const resetAll = async () => {
+    if (!window.confirm("Delete everything saved here and show the text from content.js? This can't be undone.")) return;
+    if (await send({ method: "DELETE" }, "Reset ✓")) setDraft(clone(DEFAULT_CONTENT));
+  };
+
+  if (loadError) {
+    return (
+      <p className="form-status error" role="alert">
+        Could not load the saved content. Reload the page to try again.
+      </p>
+    );
+  }
   if (!draft) return <p className="card-text">Loading content…</p>;
 
   return (
@@ -237,12 +257,12 @@ export function ContentEditor({ token, onAuthError }) {
       <div className="admin-editor-bar card">
         <p className="card-text">
           Edit any section and Save. Links must start with <code>https://</code>,{" "}
-          <code>mailto:</code>, or <code>/</code>. Clear a section entirely to fall back to the
-          built-in default.
+          <code>mailto:</code>, or <code>/</code>. Only sections marked “edited” are stored; the rest
+          follow <code>content.js</code>.
         </p>
         <div className="admin-editor-actions">
-          <button type="button" className="btn btn-ghost" onClick={() => setDraft(clone(DEFAULT_CONTENT))}>
-            Reset to defaults
+          <button type="button" className="btn btn-ghost" onClick={resetAll} disabled={saving}>
+            Reset everything
           </button>
           <button type="button" className="btn btn-primary" onClick={save} disabled={saving}>
             {saving ? "Saving…" : "Save changes"}
@@ -256,14 +276,29 @@ export function ContentEditor({ token, onAuthError }) {
         )}
       </div>
 
-      {Object.keys(DEFAULT_CONTENT).map((key) => (
-        <details className="admin-section card" key={key} open={key === "PROJECTS"}>
-          <summary>{SECTION_LABELS[key] || key}</summary>
-          <div className="admin-section-body">
-            <Section name={key} value={draft[key] ?? clone(DEFAULT_CONTENT[key])} onChange={(nv) => setSection(key, nv)} />
-          </div>
-        </details>
-      ))}
+      {Object.keys(DEFAULT_CONTENT).map((key) => {
+        const edited = !sameContent(cleanDeep(draft[key]), cleanDeep(DEFAULT_CONTENT[key]));
+        return (
+          <details className="admin-section card" key={key} open={key === "PROJECTS"}>
+            <summary>
+              {SECTION_LABELS[key] || key}
+              {edited && " · edited"}
+            </summary>
+            <div className="admin-section-body">
+              {edited && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setSection(key, clone(DEFAULT_CONTENT[key]))}
+                >
+                  Use the default for this section
+                </button>
+              )}
+              <Section name={key} value={draft[key]} onChange={(nv) => setSection(key, nv)} />
+            </div>
+          </details>
+        );
+      })}
     </div>
   );
 }
