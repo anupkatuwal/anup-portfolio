@@ -57,7 +57,7 @@ export function ContactSection() {
     setLoading(true);
     try {
       await apiFetch("/api/contact", { method: "POST", body: form });
-      setStatus({ type: "success", code: "201 Created", message: "Thanks — I'll reply within 2 days." });
+      setStatus({ type: "success", code: "200 OK", message: "Thanks — I'll reply within 2 days." });
       setForm(EMPTY_FORM);
     } catch (err) {
       if (err.status === 429) {
@@ -144,6 +144,11 @@ export function ContactSection() {
                 </p>
               </div>
             )}
+
+            <p className="request-note">
+              Your details are stored and emailed to me so I can reply. Your IP address is logged to
+              limit spam. Ask me and I&apos;ll delete them.
+            </p>
 
             <div className="request-actions">
               <button className="btn btn-primary" type="submit" disabled={loading}>

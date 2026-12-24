@@ -130,6 +130,7 @@ npm run dev            # http://localhost:5173
 # backend (separate terminal)
 python3 -m venv .venv && .venv/bin/pip install -r api/requirements.txt uvicorn
 set -a && source .env && set +a
+.venv/bin/python api/index.py    # first run only: creates the database tables
 .venv/bin/uvicorn api.index:app --port 8000
 ```
 

@@ -69,9 +69,11 @@ EXTRA_ALLOWED_ORIGINS = {
 } | {
     "https://anup-katuwal.com.np",
     "https://www.anup-katuwal.com.np",
-    "http://localhost:5173",   # Vite dev server
-    "http://127.0.0.1:5173",
 }
+# The Vite dev server: local development only, never on a Vercel deployment.
+DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+if not os.environ.get("VERCEL"):
+    EXTRA_ALLOWED_ORIGINS |= set(DEV_ORIGINS)
 
 # ── Database ──────────────────────────────────────────────────────────────────
 
@@ -128,8 +130,8 @@ class RateLimitHit(Base):
     # sliding time window. Durable across serverless cold starts and shared
     # across concurrent lambdas — unlike in-memory counters, which reset on
     # every cold start and so don't actually limit anything on Vercel. Rows
-    # that fall outside every window are dead weight; they're purged lazily
-    # per-bucket on each allowed request (see enforce_rate_limit).
+    # that fall outside every window are dead weight; they're purged, for all
+    # buckets, on each allowed request (see enforce_rate_limit).
     __tablename__ = "rate_limit_hits"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -159,10 +161,11 @@ class AdminCredential(Base):
     )
 
 
-try:
+def create_tables() -> None:
+    """Create any missing tables. Run once per new database, and again after
+    adding a model: `python api/index.py`. Deliberately not done at import,
+    where every serverless cold start would pay for the extra round-trips."""
     Base.metadata.create_all(engine)
-except Exception as exc:  # DB unreachable at cold start — /api/health will report it
-    logger.error("startup.create_all_failed: %s", exc)
 
 
 def get_db():
@@ -194,6 +197,9 @@ def client_ip(request: Request) -> str:
 # in production — the DB limiter is the only durable rate limit the app has.
 RATE_LIMIT_ENABLED = True
 
+# The longest window any endpoint uses. Hits older than this count for nobody.
+RATE_LIMIT_MAX_WINDOW_SECONDS = 3600
+
 
 def enforce_rate_limit(
     db: Session, request: Request, scope: str, limit: int, window_seconds: int
@@ -202,8 +208,8 @@ def enforce_rate_limit(
     already made `limit` attempts within the trailing `window_seconds`.
 
     Counting is time-based (created_at >= cutoff), so the window slides even if
-    old rows linger; we still purge this bucket's expired rows on each allowed
-    request to keep the table small. On rejection we don't record the attempt —
+    old rows linger; we still purge every bucket's expired rows on each allowed
+    request, so one-time visitors don't leave rows behind for good. On rejection we don't record the attempt —
     otherwise a sustained flood would keep its own window from ever draining.
     """
     if not RATE_LIMIT_ENABLED:
@@ -211,9 +217,12 @@ def enforce_rate_limit(
     bucket = f"{scope}:{client_ip(request)}"
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(seconds=window_seconds)
+    # Purge by the longest window, not this call's: a login attempt (15 min)
+    # must not wipe contact hits that still count towards their 60 min.
+    purge_window = max(window_seconds, RATE_LIMIT_MAX_WINDOW_SECONDS)
     db.execute(
         delete(RateLimitHit).where(
-            RateLimitHit.bucket == bucket, RateLimitHit.created_at < cutoff
+            RateLimitHit.created_at < now - timedelta(seconds=purge_window)
         )
     )
     recent = db.execute(
@@ -239,7 +248,7 @@ if not os.environ.get("VERCEL"):
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_origins=DEV_ORIGINS,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -410,6 +419,12 @@ class PasswordChangeIn(BaseModel):
 
 
 # ── Email notification ────────────────────────────────────────────────────────
+
+# The visitor waits for this call, so don't inherit the SDK's 30s default. The
+# message is already saved: on a timeout only the email is lost, and it's logged.
+NOTIFY_TIMEOUT_SECONDS = 5
+resend.default_http_client = resend.RequestsClient(timeout=NOTIFY_TIMEOUT_SECONDS)
+
 
 def _notify(msg: ContactMessage) -> None:
     if not RESEND_API_KEY:
@@ -626,3 +641,8 @@ def delete_message(message_id: int, db: Session = Depends(get_db), _admin: str =
     db.delete(msg)
     db.commit()
     return {"ok": True}
+
+
+if __name__ == "__main__":
+    create_tables()
+    print("Tables are ready.")

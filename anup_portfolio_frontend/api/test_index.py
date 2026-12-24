@@ -5,6 +5,9 @@ Uses a local SQLite DB and dummy secrets so nothing external is touched.
 RESEND_API_KEY is intentionally left unset so no real email is sent.
 """
 import os
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
 
 # Configure env BEFORE importing the app — it builds the DB engine at import time.
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_portfolio.db")
@@ -22,6 +25,8 @@ import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 import index  # noqa: E402
+
+index.create_tables()  # the app itself no longer does this at import
 
 # Every request carries an Origin matching TestClient's own host, the way a
 # browser on the real site would — the cross-origin write guard rejects writes
@@ -394,3 +399,62 @@ def test_admin_responses_are_not_cacheable():
     token = _login()
     r = client.get("/api/admin/messages", headers={"Authorization": f"Bearer {token}"})
     assert r.headers["cache-control"] == "no-store"
+
+
+# ── rate-limit cleanup, startup and notification timeout ────────────────────
+
+def test_rate_limit_purges_other_visitors_expired_hits_only():
+    now = datetime.now(timezone.utc)
+    db = index.SessionLocal()
+    index.RATE_LIMIT_ENABLED = True
+    try:
+        db.add_all([
+            index.RateLimitHit(bucket="contact:gone", created_at=now - timedelta(hours=2)),
+            index.RateLimitHit(bucket="contact:recent", created_at=now - timedelta(minutes=30)),
+        ])
+        db.commit()
+        # A login has a 15-minute window; the 30-minute-old contact hit must survive.
+        _login("wrong")
+        buckets = {b for (b,) in db.query(index.RateLimitHit.bucket)}
+    finally:
+        index.RATE_LIMIT_ENABLED = False
+        db.close()
+    assert "contact:gone" not in buckets
+    assert "contact:recent" in buckets
+
+
+def _import_fresh(code, **env):
+    out = subprocess.run(
+        [sys.executable, "-c", f"import index; {code}"],
+        env={**os.environ, **env}, capture_output=True, text=True, check=True,
+    )
+    return out.stdout.strip()
+
+
+def test_dev_origins_are_not_trusted_on_vercel():
+    code = "print('http://localhost:5173' in index.EXTRA_ALLOWED_ORIGINS)"
+    assert _import_fresh(code, VERCEL="1") == "False"
+    assert _import_fresh(code, VERCEL="") == "True"
+
+
+def test_import_does_not_touch_the_database(tmp_path):
+    url = f"sqlite:///{tmp_path}/fresh.db"
+    code = "from sqlalchemy import inspect; print(inspect(index.engine).get_table_names())"
+    assert _import_fresh(code, DATABASE_URL=url) == "[]"
+    assert "contact_messages" in _import_fresh(f"index.create_tables(); {code}", DATABASE_URL=url)
+
+
+def test_notification_timeout_is_short_and_does_not_lose_the_message(monkeypatch):
+    import requests
+    seen = {}
+
+    def slow(**kwargs):
+        seen["timeout"] = kwargs["timeout"]
+        raise requests.Timeout("too slow")
+
+    monkeypatch.setattr(index, "RESEND_API_KEY", "test-key")
+    monkeypatch.setattr(requests, "request", slow)
+    r = client.post("/api/contact", json=_payload())
+    assert r.status_code == 200
+    assert seen["timeout"] == index.NOTIFY_TIMEOUT_SECONDS
+    assert _count() == 1

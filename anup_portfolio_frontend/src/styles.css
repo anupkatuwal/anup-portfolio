@@ -199,8 +199,9 @@ section { padding-block: calc(var(--section-gap) / 2); }
   transform-origin: left;
 }
 
-/* Static pages (/projects/*) ship no React: a plain link list on mobile */
-.mobile-nav { display: none; border-bottom: var(--hairline); background: var(--bg); }
+/* Mobile menu: a plain link list under the top bar, wherever the page is
+   scrolled to. Rendered by TopBar.jsx and, for /projects/*, site-chrome.mjs. */
+.mobile-nav { display: none; position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 49; border-bottom: var(--hairline); background: var(--bg); }
 .mobile-nav ul { list-style: none; padding-block: var(--s-2); }
 .mobile-nav .nav-link { display: block; padding: var(--s-2) 0; font-size: var(--fs-body); }
 
@@ -501,6 +502,8 @@ section { padding-block: calc(var(--section-gap) / 2); }
   list-style: none;
   font-size: var(--fs-small);
 }
+/* At least 24px tall, the WCAG 2.2 minimum target size. */
+.project-links .link { display: inline-block; line-height: 24px; }
 
 /* Featured: spans both columns, text left, results panel right */
 .project--featured {
@@ -675,6 +678,7 @@ section { padding-block: calc(var(--section-gap) / 2); }
 .request-field [aria-invalid="true"] { border-color: var(--accent); }
 .field-error { margin-top: var(--s-1); font-size: var(--fs-small); color: var(--text); }
 .field-error::before { content: "! "; font-family: var(--font-mono); color: var(--accent); }
+.request-note { font-size: var(--fs-small); color: var(--muted); }
 .request-actions { display: flex; justify-content: flex-end; }
 .request-result { display: grid; gap: var(--s-1); padding: var(--s-5); }
 .request-form .request-result { padding: 0; }
@@ -695,7 +699,7 @@ section { padding-block: calc(var(--section-gap) / 2); }
   list-style: none;
   font-size: var(--fs-small);
 }
-.contact-links a { display: inline-flex; align-items: center; gap: var(--s-2); }
+.contact-links .link { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 24px; }
 
 /* =========================================================
    STATUS BAR (§5.11)
@@ -1119,4 +1123,17 @@ section { padding-block: calc(var(--section-gap) / 2); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal-pending { opacity: 1; transform: none; }
   .console-result { opacity: 1; transform: none; }
+}
+
+/* =========================================================
+   PRINT — sections not scrolled to yet are still .reveal-pending; show them.
+   No transition: the page would be captured mid-fade. Colors: tokens.css.
+========================================================= */
+@media print {
+  .reveal-pending, .console-result { opacity: 1; transform: none; transition: none; }
+  .topbar, .mobile-nav { display: none; }
+  .statusbar { position: static; }         /* fixed would cover text on every page */
+  .work-grid { display: block; }           /* grid rows overlap when split across pages */
+  .work-grid > * { margin-bottom: var(--gutter); }
+  .card { break-inside: avoid; }
 }

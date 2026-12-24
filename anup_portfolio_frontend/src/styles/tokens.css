@@ -120,3 +120,17 @@
 @media (max-width: 768px) {
   :root { --section-gap: 80px; }
 }
+
+/* Paper is white and browsers drop backgrounds, so the dark theme's pale text
+   would be unreadable: always print in the light theme's ink colors. */
+@media print {
+  :root:root {
+    --bg:     #FFFFFF;
+    --border: #DDE2D5;
+    --text:   #12150F;
+    --muted:  #59614F;
+    --accent: #4D7C0F;
+    --data:   #0B7A6E;
+    color-scheme: light;
+  }
+}
