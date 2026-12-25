@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { themeInitTag } from './scripts/theme-init.mjs'
 
 // Single source of truth for the site's public URL — used by the canonical
@@ -10,6 +10,10 @@ import { themeInitTag } from './scripts/theme-init.mjs'
 const SITE_URL = (
   process.env.VITE_SITE_URL || 'https://anup-katuwal.com.np'
 ).replace(/\/+$/, '')
+
+// Written by scripts/fetch-saved-content.mjs when that is switched on.
+const SAVED_CONTENT_FILE = new URL('./.saved-content.json', import.meta.url)
+const SAVED_CONTENT = existsSync(SAVED_CONTENT_FILE) ? readFileSync(SAVED_CONTENT_FILE, 'utf8') : '{}'
 
 // Where to report a security issue. Override with VITE_SECURITY_CONTACT.
 const SECURITY_CONTACT =
@@ -129,6 +133,7 @@ function lowPriorityAppScript() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), siteUrl(), lowPriorityAppScript()],
+  define: { __SAVED_CONTENT__: SAVED_CONTENT },
   test: {
     environment: 'jsdom',
     globals: true,

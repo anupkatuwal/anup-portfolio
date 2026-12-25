@@ -10,7 +10,9 @@ export function siteEmails(site = {}) {
   return [...new Set(list.map((e) => (typeof e === "string" ? e.trim() : "")).filter((e) => EMAIL_RE.test(e)))];
 }
 
-// "mailto:a@x.com,b@y.com" — RFC 6068 allows several comma-separated recipients.
+// "mailto:a@x.com?cc=b@y.com" — avoids comma-separated To parsing issues in Outlook/mobile clients.
 export function mailtoHref(site) {
-  return `mailto:${siteEmails(site).join(",")}`;
+  const [primary, ...cc] = siteEmails(site);
+  if (!primary) return "mailto:";
+  return cc.length ? `mailto:${primary}?cc=${cc.join(",")}` : `mailto:${primary}`;
 }

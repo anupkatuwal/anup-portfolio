@@ -6,11 +6,16 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Menu, Moon, Sun } from "lucide-react";
 import { NAV_LINKS, sectionHref } from "../src/lib/nav.js";
-import { SITE } from "../src/data/content.js";
+import { BUILD_CONTENT } from "../dist-ssr/entry-server.js";
+
+const { SITE } = BUILD_CONTENT;
 
 export const esc = (s = "") =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// "<" escaped, so text containing "</script>" can't end the tag early.
+export const jsonForScript = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
 
 const icon = (Icon, attrs = {}) =>
   renderToStaticMarkup(createElement(Icon, { size: 18, strokeWidth: 1.5, "aria-hidden": "true", ...attrs }));

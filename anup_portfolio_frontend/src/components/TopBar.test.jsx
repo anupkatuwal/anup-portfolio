@@ -31,4 +31,9 @@ test("the menu button opens a list of section links; a link or Escape closes it"
   await userEvent.keyboard("{Escape}");
   expect(mobileNav()).toBeNull();
   expect(screen.getByRole("button", { name: "Open menu" })).toHaveFocus();
+
+  await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+  expect(mobileNav()).not.toBeNull();
+  await userEvent.pointer({ keys: "[MouseLeft]", target: document.body });
+  expect(mobileNav()).toBeNull();
 });

@@ -3,24 +3,31 @@
 # Projects/skills/etc. are NOT here — they live in src/data/content.js.
 
 import hashlib
+import hmac
 import html
 import json as _json
 import logging
 import os
 import re
-import resend
+import secrets
+import threading
+import unicodedata
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
+import httpx
 import jwt
+import resend
 from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import (
     JSON, Boolean, DateTime, Integer, String, Text,
-    create_engine, delete, func, select, text,
+    create_engine, delete, event, func, select, text,
 )
+from sqlalchemy.engine import Engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session, sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -32,9 +39,19 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "")
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "")
 ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 JWT_ALGORITHM = "HS256"
-if SECRET_KEY and len(SECRET_KEY.encode()) < 32:
-    logging.getLogger("portfolio-api").warning(
-        "auth.weak_secret: SECRET_KEY is shorter than 32 bytes; use a long random value"
+# HS256 needs a key at least as long as its 256-bit hash. A shorter one can be
+# guessed offline from a single token, so admin auth is refused outright.
+MIN_SECRET_KEY_BYTES = 32
+
+
+def secret_key_ok() -> bool:
+    return len(SECRET_KEY.encode()) >= MIN_SECRET_KEY_BYTES
+
+
+if not secret_key_ok():
+    logger.error(
+        "auth.weak_secret: SECRET_KEY is missing or shorter than %d bytes; "
+        "admin login is disabled until it is replaced", MIN_SECRET_KEY_BYTES,
     )
 JWT_TTL_HOURS = 12
 # Bind every admin token to this app: a token minted for anything else (or with
@@ -60,6 +77,10 @@ NOTIFY_FROM = (
     os.environ.get("CONTACT_NOTIFY_FROM") or "Portfolio Contact <onboarding@resend.dev>"
 )
 
+# Set by the platform on every Vercel deployment, never in local dev.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]  # Vite dev server
+
 # Extra origins allowed to make writes, beyond whichever hostname this
 # deployment is actually being served on (see _self_origin). Comma-separated.
 EXTRA_ALLOWED_ORIGINS = {
@@ -70,10 +91,14 @@ EXTRA_ALLOWED_ORIGINS = {
     "https://anup-katuwal.com.np",
     "https://www.anup-katuwal.com.np",
 }
-# The Vite dev server: local development only, never on a Vercel deployment.
-DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
-if not os.environ.get("VERCEL"):
+if not ON_VERCEL:
     EXTRA_ALLOWED_ORIGINS |= set(DEV_ORIGINS)
+
+# Optional: a Vercel Deploy Hook. Saving content in /admin then also starts a
+# rebuild, so the prerendered HTML catches up (see BUILD_WITH_SAVED_CONTENT in
+# the README). The URL is a credential: never log it.
+DEPLOY_HOOK_URL = os.environ.get("DEPLOY_HOOK_URL", "").strip()
+_DEPLOY_HOOK_PREFIX = "https://api.vercel.com/v1/integrations/deploy/"
 
 # ── Database ──────────────────────────────────────────────────────────────────
 
@@ -84,10 +109,50 @@ def _database_url() -> str:
     return url
 
 
-# Serverless: no connection pooling across invocations — Neon's pgbouncer
-# (-pooler endpoint) does the pooling server-side.
-engine = create_engine(_database_url(), poolclass=NullPool, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+DB_CONNECT_TIMEOUT_SECONDS = 5
+DB_STATEMENT_TIMEOUT_MS = 8000
+
+_engine: Engine | None = None
+_engine_lock = threading.Lock()
+
+
+class DatabaseNotConfigured(Exception):
+    pass
+
+
+def get_engine() -> Engine:
+    """The database engine, built on first use, so importing this module needs
+    no database and a bad DATABASE_URL can't take the whole function down."""
+    global _engine
+    with _engine_lock:
+        if _engine is None:
+            url = _database_url()
+            if not url:
+                raise DatabaseNotConfigured("DATABASE_URL is not set")
+            is_postgres = url.startswith("postgresql")
+            # Serverless: no connection pooling across invocations — Neon's
+            # pgbouncer (-pooler endpoint) does the pooling server-side.
+            engine = create_engine(
+                url,
+                poolclass=NullPool,
+                connect_args={"connect_timeout": DB_CONNECT_TIMEOUT_SECONDS} if is_postgres else {},
+            )
+            if is_postgres:
+                # Per transaction, not as a connection option: pgbouncer in
+                # transaction mode rejects statement_timeout at connect time.
+                @event.listens_for(engine, "begin")
+                def _limit_statement_time(conn):
+                    conn.exec_driver_sql(f"SET LOCAL statement_timeout = {DB_STATEMENT_TIMEOUT_MS}")
+
+            _engine = engine
+        return _engine
+
+
+_session_factory = sessionmaker(autoflush=False, expire_on_commit=False)
+
+
+def new_session() -> Session:
+    return _session_factory(bind=get_engine())
 
 
 class Base(DeclarativeBase):
@@ -131,7 +196,8 @@ class RateLimitHit(Base):
     # across concurrent lambdas — unlike in-memory counters, which reset on
     # every cold start and so don't actually limit anything on Vercel. Rows
     # that fall outside every window are dead weight; they're purged, for all
-    # buckets, on each allowed request (see enforce_rate_limit).
+    # buckets, on each allowed request (see enforce_rate_limit). The bucket
+    # holds a keyed hash of the visitor's IP address, never the address.
     __tablename__ = "rate_limit_hits"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -165,11 +231,11 @@ def create_tables() -> None:
     """Create any missing tables. Run once per new database, and again after
     adding a model: `python api/index.py`. Deliberately not done at import,
     where every serverless cold start would pay for the extra round-trips."""
-    Base.metadata.create_all(engine)
+    Base.metadata.create_all(get_engine())
 
 
 def get_db():
-    db = SessionLocal()
+    db = new_session()
     try:
         yield db
     finally:
@@ -193,6 +259,17 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+# Without a SECRET_KEY a random per-process key still keeps addresses private;
+# the limits then only hold within one running instance.
+_IP_HASH_KEY = SECRET_KEY.encode() or secrets.token_bytes(32)
+
+
+def hashed_ip(request: Request) -> str:
+    """HMAC-SHA256 of the client IP. Keyed, because a plain hash of an IPv4
+    address can be reversed by trying all four billion of them."""
+    return hmac.new(_IP_HASH_KEY, b"rate-limit:" + client_ip(request).encode(), hashlib.sha256).hexdigest()
+
+
 # Toggled off in tests so unrelated cases can post repeatedly. Never flip this
 # in production — the DB limiter is the only durable rate limit the app has.
 RATE_LIMIT_ENABLED = True
@@ -214,7 +291,7 @@ def enforce_rate_limit(
     """
     if not RATE_LIMIT_ENABLED:
         return
-    bucket = f"{scope}:{client_ip(request)}"
+    bucket = f"{scope}:{hashed_ip(request)}"
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(seconds=window_seconds)
     # Purge by the longest window, not this call's: a login attempt (15 min)
@@ -242,8 +319,20 @@ def enforce_rate_limit(
 
 app = FastAPI(title="anup-portfolio API", docs_url=None, redoc_url=None, openapi_url=None)
 
+
+@app.exception_handler(OperationalError)
+@app.exception_handler(DatabaseNotConfigured)
+def database_unavailable(request: Request, exc: Exception):
+    """Unreachable, timed out or not configured: a clear 503, details in logs."""
+    logger.error("db.unavailable: %s %s: %s", request.method, request.url.path, type(exc).__name__)
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "The database is unavailable. Please try again shortly."},
+    )
+
+
 # Same-origin in production; CORS only for the Vite dev server.
-if not os.environ.get("VERCEL"):
+if not ON_VERCEL:
     from fastapi.middleware.cors import CORSMiddleware
 
     app.add_middleware(
@@ -275,9 +364,13 @@ def _self_origin(request: Request) -> str:
     a list to maintain. Not attacker-controllable in the way it matters here:
     Vercel only routes a request to this project when its Host is one of the
     project's own domains, and Origin is set by the browser, not the page.
+    Anywhere else nothing sanitizes x-forwarded-*, so they are ignored.
     """
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host", "")
-    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("host", "")
+    proto = request.url.scheme
+    if ON_VERCEL:
+        host = request.headers.get("x-forwarded-host") or host
+        proto = request.headers.get("x-forwarded-proto") or proto
     host = host.split(",")[0].strip()
     return f"{proto.split(',')[0].strip()}://{host}".lower() if host else ""
 
@@ -354,12 +447,30 @@ def password_version(password_hash: str) -> str:
     return hashlib.sha256(password_hash.encode()).hexdigest()[:16]
 
 
+def issue_token(password_hash: str) -> str:
+    now = datetime.now(timezone.utc)
+    return jwt.encode(
+        {
+            "sub": ADMIN_USERNAME,
+            "iss": JWT_ISSUER,
+            "aud": JWT_AUDIENCE,
+            "iat": now,
+            "exp": now + timedelta(hours=JWT_TTL_HOURS),
+            "pwv": password_version(password_hash),
+        },
+        SECRET_KEY,
+        algorithm=JWT_ALGORITHM,
+    )
+
+
 def require_admin(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> str:
     credentials_error = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired token",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    if not secret_key_ok():
+        raise credentials_error
     try:
         payload = jwt.decode(
             token,
@@ -393,8 +504,9 @@ class ContactIn(BaseModel):
     def _single_line(cls, value: str) -> str:
         # These end up in the notification email's subject line; a newline or
         # other control character there is never legitimate and is the classic
-        # way to smuggle extra headers into an email.
-        if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        # way to smuggle extra headers into an email. Cc covers the ASCII and
+        # C1 controls (incl. U+0085 NEL); Zl and Zp are U+2028 and U+2029.
+        if any(unicodedata.category(ch) in ("Cc", "Zl", "Zp") for ch in value):
             raise ValueError("must be a single line of plain text")
         if not value.strip():
             raise ValueError("must not be blank")
@@ -467,12 +579,51 @@ def _notify(msg: ContactMessage) -> None:
 CONTENT_KEY = "default"
 MAX_CONTENT_BYTES = 512_000  # generous cap; the whole site doc is a few KB
 
-# Only these object keys are ever rendered as href targets on the public site.
-# Anything stored there must be a safe scheme so a saved doc can't smuggle a
-# javascript:/data: URL into a link (defense in depth — only the authenticated
-# admin can write, but we never want a stored value to become an XSS vector).
-_URL_FIELDS = {"github", "live", "link"}
-_SAFE_URL = re.compile(r"^(https?://|mailto:|/)", re.IGNORECASE)
+# The sections /admin can store: the keys of DEFAULT_CONTENT in
+# src/data/content.js, with their JSON types (test_index.py checks they match).
+# Anything else is refused on save and never served, including sections that
+# older versions of the site stored.
+CONTENT_SECTIONS: dict[str, type] = {
+    "SITE": dict,
+    "ABOUT": dict,
+    "ABOUT_SPEC": list,
+    "STACK": list,
+    "EXPERIENCES": list,
+    "COURSES": list,
+    "PROJECTS": list,
+    "PROJECT_NOTES": list,
+    "RESEARCH": dict,
+}
+
+# Keys that end up in an href or src on the public site. Anything stored there
+# must be a safe scheme so a saved doc can't smuggle a javascript:/data: URL
+# into a link (defense in depth — only the authenticated admin can write, but
+# we never want a stored value to become an XSS vector). Keys ending in "url"
+# (verifyUrl, cvUrl…) count too, so a new one is covered without listing it.
+_URL_FIELDS = {"github", "live", "link", "linkedin", "paper", "screenshot", "src"}
+# "//host" and "/\\host" are other sites, not relative paths.
+_SAFE_URL = re.compile(r"(https?://[^/\\]|mailto:|/(?![/\\]))", re.IGNORECASE)
+# Browsers drop tabs and newlines inside URLs, so "/\t/evil.example" is "//evil.example".
+_URL_FORBIDDEN = re.compile(r"[\s\x00-\x1f\x7f]")
+# Never legitimate in content; assigning them in JavaScript can alter objects.
+_FORBIDDEN_KEYS = {"__proto__", "constructor", "prototype"}
+
+
+def _is_url_field(key: str) -> bool:
+    return key in _URL_FIELDS or key.lower().endswith("url")
+
+
+def _check_url(key: str, value) -> None:
+    if value is None:
+        return
+    url = value.strip() if isinstance(value, str) else None
+    if url == "":
+        return
+    if url is None or _URL_FORBIDDEN.search(url) or not _SAFE_URL.match(url):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsafe URL in field '{key}'. Use http(s)://, mailto:, or a /relative path.",
+        )
 
 
 def _validate_content(node, depth=0):
@@ -480,17 +631,43 @@ def _validate_content(node, depth=0):
         raise HTTPException(status_code=400, detail="Content nested too deeply")
     if isinstance(node, dict):
         for key, value in node.items():
-            if key in _URL_FIELDS and isinstance(value, str):
-                stripped = value.strip()
-                if stripped and not _SAFE_URL.match(stripped):
-                    raise HTTPException(
-                        status_code=400,
-                        detail=f"Unsafe URL in field '{key}'. Use http(s)://, mailto:, or a /relative path.",
-                    )
+            if key in _FORBIDDEN_KEYS:
+                raise HTTPException(status_code=400, detail=f"Field name '{key}' is not allowed")
+            if _is_url_field(key):
+                _check_url(key, value)
             _validate_content(value, depth + 1)
     elif isinstance(node, list):
         for item in node:
             _validate_content(item, depth + 1)
+
+
+def _validate_sections(payload: dict) -> None:
+    for key, value in payload.items():
+        expected = CONTENT_SECTIONS.get(key)
+        if expected is None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unknown section '{key[:50]}'. Reload the admin page and try again.",
+            )
+        if not isinstance(value, expected):
+            raise HTTPException(status_code=400, detail=f"Section '{key}' has the wrong shape")
+
+
+def _trigger_deploy() -> str:
+    """Start a rebuild if a deploy hook is set: "off", "started" or "failed".
+    The content is already saved, so a failure is reported, never raised."""
+    if not DEPLOY_HOOK_URL:
+        return "off"
+    if not DEPLOY_HOOK_URL.startswith(_DEPLOY_HOOK_PREFIX):
+        logger.error("deploy_hook.misconfigured: DEPLOY_HOOK_URL is not a Vercel deploy hook")
+        return "failed"
+    try:
+        httpx.post(DEPLOY_HOOK_URL, timeout=5).raise_for_status()
+        return "started"
+    except httpx.HTTPError as exc:
+        # The exception text contains the URL, which is a credential.
+        logger.error("deploy_hook.failed: %s", type(exc).__name__)
+        return "failed"
 
 
 @app.get("/api/content")
@@ -501,7 +678,8 @@ def get_content(response: Response, db: Session = Depends(get_db)):
     # revalidates in the background. CMS edits go live within ~5 minutes.
     response.headers["Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=86400"
     row = db.get(SiteContent, CONTENT_KEY)
-    return row.data if row else {}
+    data = row.data if row else {}
+    return {key: value for key, value in data.items() if key in CONTENT_SECTIONS}
 
 
 @app.put("/api/content")
@@ -510,11 +688,11 @@ def put_content(
     db: Session = Depends(get_db),
     _admin: str = Depends(require_admin),
 ):
-    """Admin: replace the entire site content document."""
-    if not isinstance(payload, dict):
-        raise HTTPException(status_code=400, detail="Content must be a JSON object")
+    """Admin: replace the saved content. The editor sends only what differs
+    from the defaults in content.js; everything left out uses the default."""
     if len(_json.dumps(payload)) > MAX_CONTENT_BYTES:
         raise HTTPException(status_code=413, detail="Content too large")
+    _validate_sections(payload)
     _validate_content(payload)
 
     row = db.get(SiteContent, CONTENT_KEY)
@@ -523,13 +701,21 @@ def put_content(
     else:
         db.add(SiteContent(key=CONTENT_KEY, data=payload))
     db.commit()
-    return {"ok": True}
+    return {"ok": True, "deploy": _trigger_deploy()}
+
+
+@app.delete("/api/content")
+def reset_content(db: Session = Depends(get_db), _admin: str = Depends(require_admin)):
+    """Admin: drop all saved content, so the site shows content.js again."""
+    db.execute(delete(SiteContent).where(SiteContent.key == CONTENT_KEY))
+    db.commit()
+    return {"ok": True, "deploy": _trigger_deploy()}
 
 
 @app.get("/api/health")
 def health():
     try:
-        with engine.connect() as conn:
+        with get_engine().connect() as conn:
             conn.execute(text("SELECT 1"))
         return {"status": "ok", "database": "connected"}
     except Exception:
@@ -562,7 +748,7 @@ def login(
 ):
     enforce_rate_limit(db, request, "login", limit=5, window_seconds=900)
     pw_hash = active_password_hash(db)
-    if not (SECRET_KEY and ADMIN_USERNAME and pw_hash):
+    if not (secret_key_ok() and ADMIN_USERNAME and pw_hash):
         raise HTTPException(status_code=503, detail="Auth is not configured")
 
     username_ok = form.username == ADMIN_USERNAME
@@ -572,28 +758,18 @@ def login(
     if not (username_ok and password_ok):
         raise HTTPException(status_code=401, detail="Incorrect username or password")
 
-    now = datetime.now(timezone.utc)
-    token = jwt.encode(
-        {
-            "sub": ADMIN_USERNAME,
-            "iss": JWT_ISSUER,
-            "aud": JWT_AUDIENCE,
-            "iat": now,
-            "exp": now + timedelta(hours=JWT_TTL_HOURS),
-            "pwv": password_version(pw_hash),
-        },
-        SECRET_KEY,
-        algorithm=JWT_ALGORITHM,
-    )
-    return {"access_token": token, "token_type": "bearer"}
+    return {"access_token": issue_token(pw_hash), "token_type": "bearer"}
 
 
 @app.post("/api/admin/password")
 def change_password(
+    request: Request,
     payload: PasswordChangeIn,
     db: Session = Depends(get_db),
     _admin: str = Depends(require_admin),
 ):
+    # A stolen token must not allow unlimited guesses at the current password.
+    enforce_rate_limit(db, request, "password", limit=5, window_seconds=900)
     # Verify the current password against the active hash (DB or env fallback)
     # before accepting a new one.
     if not verify_password(payload.current_password, active_password_hash(db)):
@@ -612,13 +788,18 @@ def change_password(
     else:
         db.add(AdminCredential(id=1, password_hash=new_hash))
     db.commit()
-    return {"ok": True}
+    # Every older token just died (see password_version), including the one used
+    # for this request. Hand back a new one so this session stays signed in.
+    return {"ok": True, "access_token": issue_token(new_hash), "token_type": "bearer"}
+
+
+MAX_INBOX_ROWS = 500
 
 
 @app.get("/api/admin/messages", response_model=list[MessageOut])
 def list_messages(db: Session = Depends(get_db), _admin: str = Depends(require_admin)):
     rows = db.execute(
-        select(ContactMessage).order_by(ContactMessage.created_at.desc())
+        select(ContactMessage).order_by(ContactMessage.created_at.desc()).limit(MAX_INBOX_ROWS)
     ).scalars().all()
     return rows
 

@@ -10,9 +10,10 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { RESEARCH } from "../src/data/content.js";
-import { esc } from "./site-chrome.mjs";
-import { render as renderApp } from "../dist-ssr/entry-server.js";
+import { esc, jsonForScript } from "./site-chrome.mjs";
+import { BUILD_CONTENT, render as renderApp } from "../dist-ssr/entry-server.js";
+
+const { RESEARCH } = BUILD_CONTENT;
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const SITE_URL = (process.env.VITE_SITE_URL || "https://anup-katuwal.com.np").replace(/\/+$/, "");
@@ -43,7 +44,7 @@ function render({ path, title, description, jsonld, type = "website" }) {
     `<meta property="og:url" content="${url}" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
-    jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : "",
+    jsonld ? `<script type="application/ld+json">${jsonForScript(jsonld)}</script>` : "",
   ].filter(Boolean).join("\n    ");
 
   let html = shell
@@ -56,8 +57,8 @@ function render({ path, title, description, jsonld, type = "website" }) {
     .replace(/<meta name="twitter:(title|description)"[\s\S]*?\/>/g, "")
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "")
     .replace("<!-- Structured data: Person + WebSite + ProfilePage (linked @graph) -->", "")
-    .replace("%%HEAD%%", head)
-    .replace('<div id="root"><!--ssg--></div>', `<div id="root" data-ssr>${body}</div>`);
+    .replace("%%HEAD%%", () => head)
+    .replace('<div id="root"><!--ssg--></div>', () => `<div id="root" data-ssr>${body}</div>`);
 
   const out = join(dist, path.replace(/^\//, ""));
   mkdirSync(out, { recursive: true });
@@ -81,7 +82,9 @@ written.push(
       abstract: RESEARCH.abstract,
       url: `${SITE_URL}/research`,
       keywords: RESEARCH.keywords.join(", "),
-      author: { "@type": "Person", name: AUTHOR, url: `${SITE_URL}/` },
+      inLanguage: "en",
+      image: `${SITE_URL}/og.png`,
+      author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: AUTHOR, url: `${SITE_URL}/` },
       ...(RESEARCH.thesisUrl ? { sameAs: RESEARCH.thesisUrl } : {}),
     },
   })

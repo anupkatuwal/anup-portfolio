@@ -14,7 +14,8 @@ export function formatMonth(ym) {
 export const hasLink = (url) => typeof url === "string" && url.trim() !== "";
 
 // Internal files (e.g. "/cert.pdf") open in a new tab too, but need no host.
-export const isValidLink = (url) => hasLink(url) && (url.startsWith("/") || /^https:\/\//.test(url));
+// "//host" and "/\\host" are other sites, so they don't count as internal.
+export const isValidLink = (url) => hasLink(url) && /^(https:\/\/|\/(?![/\\]))/.test(url) && !/\s/.test(url);
 
 // "Coursera" vs everything else, for the filter.
 export const platformGroup = (course) => (course.platform === "Coursera" ? "coursera" : "other");

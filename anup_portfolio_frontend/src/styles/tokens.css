@@ -125,12 +125,15 @@
    would be unreadable: always print in the light theme's ink colors. */
 @media print {
   :root:root {
-    --bg:     #FFFFFF;
-    --border: #DDE2D5;
-    --text:   #12150F;
-    --muted:  #59614F;
-    --accent: #4D7C0F;
-    --data:   #0B7A6E;
+    --bg:         #FFFFFF;
+    --surface:    #FFFFFF;
+    --surface-2:  #EEF1E8;
+    --border:     #DDE2D5;
+    --text:       #12150F;
+    --muted:      #59614F;
+    --accent:     #4D7C0F;
+    --accent-ink: #FFFFFF;
+    --data:       #0B7A6E;
     color-scheme: light;
   }
 }

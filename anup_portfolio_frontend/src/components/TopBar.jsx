@@ -49,7 +49,10 @@ export function TopBar({ path = "/" }) {
     };
   }, []);
 
-  // Escape closes the mobile menu and hands focus back to its button.
+  const headerRef = useRef(null);
+  const mobileNavRef = useRef(null);
+
+  // Escape or tapping outside closes the mobile menu.
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e) => {
@@ -57,8 +60,16 @@ export function TopBar({ path = "/" }) {
       setMenuOpen(false);
       menuButtonRef.current?.focus();
     };
+    const onPointerDown = (e) => {
+      if (headerRef.current?.contains(e.target) || mobileNavRef.current?.contains(e.target)) return;
+      setMenuOpen(false);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [menuOpen]);
 
   // Highlight the section in the middle of the viewport.
@@ -83,7 +94,7 @@ export function TopBar({ path = "/" }) {
 
   return (
     <>
-      <header className={`topbar${scrolled ? " is-scrolled" : ""}`}>
+      <header ref={headerRef} className={`topbar${scrolled ? " is-scrolled" : ""}`}>
         <div className="container topbar-inner">
           <a href={isHome ? "#top" : "/"} className="brand">
             {SITE.handle || "anup.katuwal"}
@@ -143,7 +154,7 @@ export function TopBar({ path = "/" }) {
         <span ref={progressRef} className="scroll-progress" aria-hidden="true" />
       </header>
       {menuOpen && (
-        <nav id="mobile-nav" className="mobile-nav open" aria-label="Mobile navigation">
+        <nav ref={mobileNavRef} id="mobile-nav" className="mobile-nav open" aria-label="Mobile navigation">
           <ul className="container">
             {NAV_LINKS.map((l) => (
               <li key={l.id}>

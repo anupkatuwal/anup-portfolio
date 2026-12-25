@@ -13,7 +13,7 @@ export function LogSection() {
     <Section id="log" index="04" label="log" title="Experience">
       <ol className="git-log" data-reveal-group>
         {EXPERIENCES.map((e) => {
-          const lines = e.bullets?.length ? e.bullets.slice(0, 2) : e.description ? [e.description] : [];
+          const lines = e.bullets?.length ? e.bullets : e.description ? [e.description] : [];
           return (
             <li key={e.role + e.org} className="commit">
               <p className="commit-meta">

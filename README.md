@@ -1,12 +1,13 @@
 # Anup Katuwal — Portfolio
 
-Full-stack portfolio site showcasing projects, skills, and certifications. Built with React/Vite frontend. Live at **[anup-katuwal.com.np](https://anup-katuwal.com.np)**.
+Full-stack portfolio site showcasing projects, skills, and certifications. Built with a React/Vite frontend and a FastAPI backend. Live at **[anup-katuwal.com.np](https://anup-katuwal.com.np)**.
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, Vite 7 |
+| Frontend | React 19, Vite 7 |
+| Backend | FastAPI (Python) on Vercel, Neon Postgres |
 | Styling | CSS 3 (dark/light mode) |
 | Deployment | Vercel (auto-deploy on push) |
 | Analytics | Vercel Analytics |
@@ -14,12 +15,14 @@ Full-stack portfolio site showcasing projects, skills, and certifications. Built
 ## Project Structure
 
 ```
-anup-portfolio-live/
+anup-portfolio/
 └── anup_portfolio_frontend/
+    ├── api/                   # FastAPI backend: contact form, admin, saved content
+    ├── scripts/               # Build-time prerendering
     ├── src/
-    │   ├── components/        # React components (Hero, Projects, Skills, etc.)
+    │   ├── components/        # React components (Hero, Work, Stack, etc.)
     │   ├── data/
-    │   │   └── content.js     # All portfolio content (projects, skills, certs)
+    │   │   └── content.js     # Default site content
     │   ├── App.jsx
     │   └── main.jsx
     ├── vite.config.js
@@ -57,10 +60,6 @@ Deployed on **Vercel** with auto-deploy on push to `main`:
 
 ## Editing Content
 
-All portfolio content (projects, skills, certifications) is defined in `anup_portfolio_frontend/src/data/content.js`. Edit that file to update:
-
-- **Projects** — project cards shown in the Projects section
-- **Skills** — skill tags and categories
-- **Certifications** — training, courses, and certificates
-
-No database required — content is static and deployed as part of the build.
+Edit `anup_portfolio_frontend/src/data/content.js` and push, or sign in at `/admin` to change the live
+site without a deploy. Details, backend setup and environment variables are in
+[`anup_portfolio_frontend/README.md`](anup_portfolio_frontend/README.md).
