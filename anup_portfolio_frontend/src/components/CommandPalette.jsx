@@ -175,7 +175,14 @@ export function CommandPalette({ path = "/" }) {
             autoComplete="off"
             spellCheck="false"
           />
-          <kbd className="palette-esc">esc</kbd>
+          <button
+            type="button"
+            className="palette-esc"
+            onClick={close}
+            aria-label="Close command palette"
+          >
+            esc
+          </button>
         </div>
 
         <div id="palette-list" role="listbox" aria-label="Commands" className="palette-list" ref={listRef}>

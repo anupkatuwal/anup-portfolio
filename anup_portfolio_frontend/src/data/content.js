@@ -21,7 +21,7 @@ export const EXPERIENCES = [
   {
     role: "Freelance Data Analyst & Software Developer",
     org: "Upwork",
-    period: "Nov 2024 — present",
+    period: "Nov 2024 – present",
     location: "Remote",
     bullets: [
       "Delivered a FastAPI task for a Microsoft Research client over five days, using AI coding tools.",
@@ -43,7 +43,7 @@ export const EXPERIENCES = [
   {
     role: "Freelance Development Supervisor",
     org: "Engaged by the director of a US IT consultancy (Austin, TX)",
-    period: "Jan 2021 — Jul 2022",
+    period: "Jan 2021 – Jul 2022",
     location: "Remote from Kathmandu, Nepal",
     bullets: [
       "Supervised junior developers working in Java and Spring Boot.",
@@ -53,7 +53,7 @@ export const EXPERIENCES = [
   {
     role: "Teaching Assistant — Database Management Systems",
     org: "College of Applied Business (CAB)",
-    period: "Feb 2018 — Sep 2018",
+    period: "Feb 2018 – Sep 2018",
     location: "Kathmandu, Nepal",
     bullets: [
       "Led MySQL lab sessions for BBA students and helped them with SQL queries and schema design.",

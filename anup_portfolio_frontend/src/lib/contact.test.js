@@ -5,7 +5,7 @@ import { mergeContent } from "./content";
 
 describe("mailtoHref", () => {
   it("addresses both inboxes from the site content", () => {
-    expect(mailtoHref(SITE)).toBe("mailto:contact@anup-katuwal.com.np,katuwalanup@gmail.com");
+    expect(mailtoHref(SITE)).toBe("mailto:contact@anup-katuwal.com.np?cc=katuwalanup@gmail.com");
   });
   it("falls back to SITE.email when emails is missing", () => {
     expect(mailtoHref({ email: "a@b.co" })).toBe("mailto:a@b.co");

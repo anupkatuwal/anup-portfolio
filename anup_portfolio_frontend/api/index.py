@@ -532,6 +532,12 @@ class PasswordChangeIn(BaseModel):
 
 # ── Email notification ────────────────────────────────────────────────────────
 
+# The visitor waits for this call, so don't inherit the SDK's 30s default. The
+# message is already saved: on a timeout only the email is lost, and it's logged.
+NOTIFY_TIMEOUT_SECONDS = 5
+resend.default_http_client = resend.RequestsClient(timeout=NOTIFY_TIMEOUT_SECONDS)
+
+
 def _notify(msg: ContactMessage) -> None:
     if not RESEND_API_KEY:
         logger.warning(

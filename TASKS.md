@@ -3,14 +3,14 @@
 Keep this short. One active task at a time.
 
 ## Now
-- Security, data, CMS cleanup and SEO pass (branch `claude/security-data-cleanup`, from `main`): waiting for Anup to review the diff
+- Finalize `claude/pensive-bell-q6o0c0` (merge with `main`, Resend 5s timeout, print CSS, mobile nav + Stack/tap-target/Esc/copy/mailto polish)
 
 ## Next
-- Before merging that branch: check production `SECRET_KEY` is at least 32 bytes, or /admin login stops working
-- Audit fixes are on `claude/pensive-bell-q6o0c0`, also unmerged; the two branches overlap, so merge one and then update the other
-- Anup updates /admin-saved SITE, ABOUT, ABOUT_SPEC, PROJECTS, PROJECT_NOTES, RESUME_HIGHLIGHTS so the new copy shows
+- Manual Vercel Dashboard & DNS steps: switch `www.anup-katuwal.com.np` redirect from 307 to 308; staged DMARC (`p=none` → `p=quarantine` → `p=reject`) & SPF (`~all` → `-all`)
+- Anup updates /admin-saved SITE, ABOUT, ABOUT_SPEC, PROJECTS, PROJECT_NOTES so the new copy shows (or resets overrides in /admin)
 
 ## Done
+- Security, data, CMS cleanup and SEO pass (PR #31, merged): section/URL allowlists, 32-byte `SECRET_KEY` min, password-change rate limit + JWT rotation, lazy DB engine + timeouts, HMAC-SHA256 rate-limit buckets + global purge, diff-only `/admin` saves, `DELETE /api/content`, legacy sections/images removed, immutable `/assets` + `/fonts` caching, SEO aligned
 - Site copy refresh (branch `update-site-copy`): new SITE lead/console, ABOUT, ABOUT_SPEC, STACK, EXPERIENCES (Upwork Nov 2024–present with 3 bullets, freelance supervisor row corrected), RESUME_HIGHLIGHTS, SKILL_MATRIX; new LinkedIn link; resume.pdf replaced with the Dec 12 master résumé (MCIS 2021–2026)
 - Recruiter pass PR 2 (#28) — Problem → Approach → Outcome cards, filter tabs, loan dashboard modal (public/loan-dashboard.png), "built with AI coding tools" labels, time-saved claims removed, certifications show 4 + "Show all (8)", freelance TODO comments
 - Recruiter pass PR 1 (#27) — new hero lead, plain-English line under query.sql, Copy email (hero + contact), About since-2018 paragraph, ABOUT_SPEC currently → "Open to Data / Business Analyst roles"

@@ -15,6 +15,10 @@ test("Ctrl+K opens it with focus in the search box; Escape closes it", async () 
   expect(screen.getByRole("combobox")).toHaveFocus();
   await userEvent.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).toBeNull();
+
+  await userEvent.keyboard("{Control>}k{/Control}");
+  await userEvent.click(screen.getByRole("button", { name: "Close command palette" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("typing filters the list and Enter runs the active command", async () => {

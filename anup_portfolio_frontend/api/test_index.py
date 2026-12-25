@@ -604,3 +604,19 @@ def test_missing_database_is_a_503_not_a_crash(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "")
     assert client.get("/api/health").json()["status"] == "degraded"
     assert client.get("/api/content").status_code == 503
+
+
+def test_notification_timeout_is_short_and_does_not_lose_the_message(monkeypatch):
+    import requests
+    seen = {}
+
+    def slow(**kwargs):
+        seen["timeout"] = kwargs["timeout"]
+        raise requests.Timeout("too slow")
+
+    monkeypatch.setattr(index, "RESEND_API_KEY", "test-key")
+    monkeypatch.setattr(requests, "request", slow)
+    r = client.post("/api/contact", json=_payload())
+    assert r.status_code == 200
+    assert seen["timeout"] == index.NOTIFY_TIMEOUT_SECONDS
+    assert _count() == 1

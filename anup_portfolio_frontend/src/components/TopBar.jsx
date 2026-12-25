@@ -1,9 +1,9 @@
 // src/components/TopBar.jsx — sticky top bar (DESIGN.md §5.1): handle,
 // section links, the ⌘K chip, theme toggle and a 1px scroll
-// progress line. Below 768px the links give way to search + menu buttons,
-// both of which open the command palette.
+// progress line. Below 768px the links give way to a search button (the
+// command palette) and a menu button (a plain list of the same links).
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Menu, Search } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { openPalette } from "./CommandPalette";
 import { NAV_LINKS, sectionHref } from "../lib/nav";
@@ -20,7 +20,9 @@ export function TopBar({ path = "/" }) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const shortcut = useSyncExternalStore(noSubscribe, shortcutLabel, () => "Ctrl K");
+  const [menuOpen, setMenuOpen] = useState(false);
   const progressRef = useRef(null);
+  const menuButtonRef = useRef(null);
 
   // Scrolled state + progress line, batched into one frame per scroll.
   useEffect(() => {
@@ -47,6 +49,29 @@ export function TopBar({ path = "/" }) {
     };
   }, []);
 
+  const headerRef = useRef(null);
+  const mobileNavRef = useRef(null);
+
+  // Escape or tapping outside closes the mobile menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    const onPointerDown = (e) => {
+      if (headerRef.current?.contains(e.target) || mobileNavRef.current?.contains(e.target)) return;
+      setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [menuOpen]);
+
   // Highlight the section in the middle of the viewport.
   useEffect(() => {
     if (!isHome || !("IntersectionObserver" in window)) return;
@@ -65,49 +90,82 @@ export function TopBar({ path = "/" }) {
     return () => observer.disconnect();
   }, [isHome]);
 
-  return (
-    <header className={`topbar${scrolled ? " is-scrolled" : ""}`}>
-      <div className="container topbar-inner">
-        <a href={isHome ? "#top" : "/"} className="brand">
-          {SITE.handle || "anup.katuwal"}
-        </a>
+  const MenuIcon = menuOpen ? X : Menu;
 
-        <nav className="topbar-nav" aria-label="Main navigation">
-          <ul>
+  return (
+    <>
+      <header ref={headerRef} className={`topbar${scrolled ? " is-scrolled" : ""}`}>
+        <div className="container topbar-inner">
+          <a href={isHome ? "#top" : "/"} className="brand">
+            {SITE.handle || "anup.katuwal"}
+          </a>
+
+          <nav className="topbar-nav" aria-label="Main navigation">
+            <ul>
+              {NAV_LINKS.map((l) => (
+                <li key={l.id}>
+                  <a
+                    className="nav-link"
+                    href={sectionHref(l.id, isHome)}
+                    {...(active === l.id ? { "aria-current": "location" } : {})}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="kbd-chip"
+              onClick={openPalette}
+              aria-label="Open command palette"
+              aria-keyshortcuts="Meta+K Control+K"
+            >
+              <kbd>{shortcut}</kbd>
+            </button>
+            <button
+              type="button"
+              className="icon-btn only-mobile"
+              onClick={() => {
+                setMenuOpen(false);
+                openPalette();
+              }}
+              aria-label="Search"
+            >
+              <Search size={18} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+            <ThemeToggle />
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="icon-btn only-mobile"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? "mobile-nav" : undefined}
+            >
+              <MenuIcon size={18} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <span ref={progressRef} className="scroll-progress" aria-hidden="true" />
+      </header>
+      {menuOpen && (
+        <nav ref={mobileNavRef} id="mobile-nav" className="mobile-nav open" aria-label="Mobile navigation">
+          <ul className="container">
             {NAV_LINKS.map((l) => (
               <li key={l.id}>
-                <a
-                  className="nav-link"
-                  href={sectionHref(l.id, isHome)}
-                  {...(active === l.id ? { "aria-current": "location" } : {})}
-                >
+                <a className="nav-link" href={sectionHref(l.id, isHome)} onClick={() => setMenuOpen(false)}>
                   {l.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-
-        <div className="topbar-actions">
-          <button
-            type="button"
-            className="kbd-chip"
-            onClick={openPalette}
-            aria-label="Open command palette"
-            aria-keyshortcuts="Meta+K Control+K"
-          >
-            <kbd>{shortcut}</kbd>
-          </button>
-          <button type="button" className="icon-btn only-mobile" onClick={openPalette} aria-label="Search">
-            <Search size={18} strokeWidth={1.5} aria-hidden="true" />
-          </button>
-          <ThemeToggle />
-          <button type="button" className="icon-btn only-mobile" onClick={openPalette} aria-label="Open menu">
-            <Menu size={18} strokeWidth={1.5} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-      <span ref={progressRef} className="scroll-progress" aria-hidden="true" />
-    </header>
+      )}
+    </>
   );
 }
